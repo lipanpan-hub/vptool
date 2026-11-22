@@ -1,10 +1,12 @@
 import {existsSync} from 'node:fs'
-import {readFile, writeFile} from 'node:fs/promises'
+import {readFile, rm, writeFile} from 'node:fs/promises'
+import {tmpdir} from 'node:os'
 import {basename, dirname, extname, join} from 'node:path'
 
-import {type Download, YtDlp} from 'ytdlp-nodejs'
+import {type Download, type VideoInfo, YtDlp} from 'ytdlp-nodejs'
 
 import {srtToSingleCueVtt} from '../vtt/srt-to-vtt.js'
+import {findMissingSubtitleLangs, SubtitleRetryDownloader} from './ensure-subtitles.js'
 import {extractAudioToMp3} from './extract-audio.js'
 import type {SubtitlePlan} from './select-subtitle.js'
 
@@ -98,6 +100,49 @@ function applySubtitlePlan(builder: Download, subtitlePlan: SubtitlePlan): void 
   builder.addOption('ignoreErrors', true)
 }
 
+interface EnsureAutoSubtitlesContext {
+  infoJsonPath: string
+  logger?: {log: (message: string) => void}
+  subtitlePlan: SubtitlePlan
+  url: string
+  useCookies: boolean
+  videoPath: string
+}
+
+// 确保自动字幕全部落盘: 缺失的语言(多为 429)单独补下载, 重试用尽仍缺失则抛错
+// 只校验 autoLangs: 它们来自元信息中确实存在的 YouTube 自动字幕; B 站 ai-zh 无法预知是否存在, 不校验
+async function ensureAutoSubtitles(context: EnsureAutoSubtitlesContext): Promise<void> {
+  const {infoJsonPath, logger, subtitlePlan, url, useCookies, videoPath} = context
+  const videoName = basename(videoPath, extname(videoPath))
+  // 输出模板直接用成品视频的路径, 保证补下的字幕与视频同名; % 在 yt-dlp 模板中需转义为 %%
+  const outputTemplate = `${join(dirname(videoPath), videoName).replaceAll('%', '%%')}.%(ext)s`
+
+  const retryDownloader = new SubtitleRetryDownloader({
+    async downloadSubtitles(langs) {
+      // 等同命令: yt-dlp --load-info-json <元信息文件> --skip-download --write-auto-subs --sub-langs <缺失语言> --sub-format vtt/best --ignore-errors -o "<视频目录>/<视频名>.%(ext)s" -- <url>
+      const builder = new YtDlp()
+        .download(url)
+        .addOption('loadInfoJson', infoJsonPath)
+        .setOutputTemplate(outputTemplate)
+        .skipDownload()
+        .writeAutoSubs()
+        .subLangs(langs)
+        .addOption('subFormat', 'vtt/best')
+        .addOption('ignoreErrors', true)
+        .on('stderr', (data: string) => {
+          const message = data.trim()
+          if (message.startsWith('WARNING: Unable to download video subtitles')) logger?.log(message)
+        })
+      if (useCookies) builder.cookiesFromBrowser('firefox')
+      await builder.run()
+    },
+    listMissingLangs: (langs) => findMissingSubtitleLangs(videoPath, langs),
+    logger,
+  })
+
+  await retryDownloader.ensure(subtitlePlan.autoLangs)
+}
+
 // 下载开始前输出本次下载计划: 格式、保存位置及附带产物
 function logDownloadPlan(options: DownloadVideoOptions, logger?: {log: (message: string) => void}): void {
   if (!logger) return
@@ -120,6 +165,8 @@ export interface DownloadVideoOptions {
   formatId: string
   outputDir: string
   useCookies: boolean
+  // 下载前已获取(并校验过频道名)的元信息, 下载时直接复用, 不再重新提取
+  videoInfo: VideoInfo
   // 随视频一起下载简介(.description 文件, 与视频同名), 不需要时省略
   writeDescription?: boolean
   // 随视频一起下载封面图(转为 jpg, 与视频同名), 不需要时省略
@@ -131,17 +178,22 @@ export async function downloadVideo(
   options: DownloadVideoOptions,
   logger?: {log: (message: string) => void}
 ): Promise<string | undefined> {
-  const {extractAudio, formatId, outputDir, subtitlePlan, useCookies, writeDescription, writeThumbnail} = options
+  const {extractAudio, formatId, outputDir, subtitlePlan, useCookies, videoInfo, writeDescription, writeThumbnail} = options
 
   logDownloadPlan(options, logger)
 
   const ytdlp = new YtDlp()
   
   let lastProgressLength = 0
+
+  // 元信息落盘供 --load-info-json 复用: 下载时不再重新提取, 避免再次被 YouTube 限流而丢失频道名
+  const infoJsonPath = join(tmpdir(), `vptool-info-${videoInfo.id}-${Date.now()}.json`)
+  await writeFile(infoJsonPath, JSON.stringify(videoInfo), 'utf8')
   
   try {
     // 使用 download builder API
-    // 等同命令: yt-dlp -f <formatId> -o "<outputDir>/<域名>/<频道名>/<标题前15字符>/<标题前120字符>.<扩展名>" --replace-in-metadata title,channel,uploader "<零宽字符正则>" "" --progress --newline [--cookies-from-browser firefox] <url>
+    // 等同命令: yt-dlp --load-info-json <元信息文件> -f <formatId> -o "<outputDir>/<域名>/<频道名>/<标题前15字符>/<标题前120字符>.<扩展名>" --replace-in-metadata title,channel,uploader "<零宽字符正则>" "" --progress --newline [--cookies-from-browser firefox] -- <url>
+    // 指定 --load-info-json 后 yt-dlp 忽略 URL(builder 强制要求 URL, 故仍传入)
     // 注意: ytdlp-nodejs 的 .output() 是目录语义(内部自动追加 /%(title)s.%(ext)s), 自定义文件名模板必须用 .setOutputTemplate()
     // 频道名优先取 channel, 缺失时回退 uploader(如 B 站), 避免出现 NA 文件夹
     // 每个视频放在标题缩写文件夹内, 字幕/mp3/简介跟随视频文件名落在其中
@@ -149,6 +201,7 @@ export async function downloadVideo(
     // 零宽字符(U+200B-U+200F, U+2060, U+FEFF)在生成文件名前从元数据中剔除(替换先于截断); FIELDS 必须用逗号分隔, 用 | 不生效
     const builder = ytdlp
       .download(url)
+      .addOption('loadInfoJson', infoJsonPath)
       .addOption('format', formatId)
       .setOutputTemplate(`${outputDir}/%(webpage_url_domain)s/%(channel,uploader)s/%(title).15s/%(title).120s.%(ext)s`)
       .addArgs('--replace-in-metadata', 'title,channel,uploader', String.raw`[\u200b-\u200f\u2060\ufeff]`, '')
@@ -177,6 +230,8 @@ export async function downloadVideo(
       })
       .on('stderr', (data: string) => {
         const error = data.trim()
+        // 使用 --load-info-json 时 URL 被忽略是预期行为, 不输出该警告
+        if (error.includes('URLs are ignored due to --load-info-json')) return
         if (error.length > 0) {
           if (lastProgressLength > 0) {
             process.stdout.write('\n')
@@ -228,6 +283,11 @@ export async function downloadVideo(
       await prependUrlToDescription(videoPath, url, channelName, logger)
     }
 
+    // 放在其他后处理之后: 补字幕失败会抛错, 不影响音频/简介等产物
+    if (videoPath) {
+      await ensureAutoSubtitles({infoJsonPath, logger, subtitlePlan, url, useCookies, videoPath})
+    }
+
     // 返回视频所在目录(即 <标题前15字符> 文件夹, 字幕/mp3/简介等附带产物都在其中)
     return videoPath ? dirname(videoPath) : undefined
   } catch (error) {
@@ -235,5 +295,7 @@ export async function downloadVideo(
       process.stdout.write('\n')
     }
     throw error
+  } finally {
+    await rm(infoJsonPath, {force: true})
   }
 }

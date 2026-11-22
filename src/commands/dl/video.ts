@@ -4,7 +4,7 @@ import {join} from 'node:path'
 import {BaseCommand} from '../../lib/base-command.js'
 import {ToolConfigManager} from '../../lib/config/index.js'
 import {downloadVideo} from '../../lib/dl/download-video.js'
-import {fetchVideoInfo} from '../../lib/dl/fetch-video-info.js'
+import {ChannelInfoRetryFetcher} from '../../lib/dl/fetch-video-info.js'
 import {selectFormat} from '../../lib/dl/select-format.js'
 import {selectPrefix} from '../../lib/dl/select-prefix.js'
 import {resolveSubtitlePlan, type SubtitlePlan} from '../../lib/dl/select-subtitle.js'
@@ -83,7 +83,8 @@ export default class DlVideo extends BaseCommand {
       try {
         // 获取视频信息
         this.log('正在获取视频信息...')
-        const videoInfo = await fetchVideoInfo(videoUrl, useCookies)
+        // YouTube 限流时元信息会缺少频道名, 自动等待重试, 重试用尽则报错
+        const videoInfo = await new ChannelInfoRetryFetcher().fetch(videoUrl, useCookies, this)
         this.log(`✓ 视频标题: ${videoInfo.title}\n`)
 
         // 选择格式: --best 直接使用最优视频+最优音频合并,否则按指定ID或交互式选择
@@ -122,6 +123,7 @@ export default class DlVideo extends BaseCommand {
           outputDir,
           subtitlePlan,
           useCookies,
+          videoInfo,
           writeDescription,
           writeThumbnail,
         }, this)

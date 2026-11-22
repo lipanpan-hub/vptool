@@ -40,6 +40,7 @@
 
 - `node bin/dev.js ...` 直接运行会报 `Cannot find module '...base-command.js'` 或 "Did you mean ..." 找不到命令，因为 shebang 里的 `--loader ts-node/esm` 在 `node bin/dev.js` 下不生效。要实测先 `npm run build`，再用 `node bin/run.js <命令> --json`。
 - 实测 JSON 模式用 `testmp/json-smoke.ps1 -Cases 'dl check --json','vtt zip x.vtt --json'`（逐个用例输出退出码、stdout 是否合法 JSON、前 400 字符），stderr 被丢弃，stdout 必须是纯 JSON。
+- `--json` 模式会屏蔽 `this.log` 的日志，下载类命令排查时看不到 yt-dlp 输出。需要日志就在 testmp 写个 .mjs 直接 import `dist/lib/...` 的函数，传 `{log: console.error}` 作为 logger 运行。
 - 新增/改命令后要同步改 `skills/vp-skill/SKILL.md`。所有命令统一继承 `BaseCommand`，`run()` 必须返回对象；交互点先调 `rejectInteractionInJsonMode(hint)`，必须交互的命令调 `rejectInteractiveOnlyInJsonMode(reason)`。
 
 ## 解析第三方库输出前先实测一次
