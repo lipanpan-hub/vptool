@@ -5,6 +5,18 @@
 - 事实判断: 不要用单一样本归纳普适结论
 - 需求里的"压缩/合并"等模糊动词必须先确认粒度
 - Powershell 环境用 & 串联命令会被当成后台 job 要分多次调用工具，或用 ; 分隔，绝不用 & 进行分割 
+- execute_pwsh 传多行命令时只执行了第一行；多步逻辑写成 testmp/*.ps1 再调用。`pwsh -File x.ps1 -Only 'a','b'` 不会绑定成数组，要在当前会话用 `.\x.ps1 -Only @('a','b')`。
+
+## 性能测速前先确认机器空闲
+
+- 测速前先查 `Get-Counter '\Process(*)\% Processor Time'` 和 `Get-CimInstance Win32_Process -Filter "Name='ffmpeg.exe'"`。曾因用户后台正跑两个 4K 烧录任务、CPU 已 100%，导致整轮测速作废。
+- 用户正在跑的任务不能杀，只能等它结束或和用户约定测速时间。
+
+## 字幕烧录(fft burn-subtitle / add-audio)的编码结论
+
+- 本机 RTX 2070 的 NVENC/NVDEC 不支持 AV1。webm 源默认改存 mkv 走 `hevc_nvenc -preset p4 -cq 23`(用户体积优先)：4K 实测 VMAF 与原 SVT-AV1 crf35 持平或更高，速度约 3 倍；`h264_nvenc p1` 再快约 25%，但体积大 18-42%。
+- 判断是否真的用了 NVENC 要看 `ffprobe -show_entries stream_tags=encoder`，回退到软件编码时 codec_name 看不出区别。曾因 NVENC 探测输入 128x128 低于最小尺寸，有显卡也一直回退到 libx264。
+- 复现测试：`npm run build` 后运行 `node testmp/nvenc-detect.test.mjs`(依赖本机显卡，所以没放进 test/)。
 
 ## 临时文件与产物的清理
 

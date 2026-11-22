@@ -5,6 +5,7 @@
 // 源名不带 .old. 时先改名为 xxx.old.xxx 备份, 合并结果占用原文件名
 // 源名带 .old. 时视为备份文件, 不再改名备份, 合并结果直接占用去 old 后的名字
 // 可选烧写中英双字幕(此时视频重编码): 同在底部区域, 中文在上大字号, 英文在下小字号半透明仅作对照且永远单行显示
+// 烧写结果只保留新音轨; webm 源烧写后改存为同名 .mkv(走 NVENC 硬件编码)
 // 用 --subtitle-zh/--subtitle-en 传入, 或交互确认后分别选择; 两路都未选则不烧写
 
 import {Args, Flags} from '@oclif/core'
@@ -32,7 +33,7 @@ export default class FftAddAudio extends BaseCommand {
     audio: Args.string({description: '要加入的音轨文件(省略则扫描当前目录交互选择)'}),
   }
 
-  static description = '把新音轨合并进视频: 原声轨保留, copy 不重编码, 新音轨置为默认并排在首位; 源视频备份为 .old, 结果占用原文件名; 源名带 .old. 时视为备份文件, 结果去除 .old 且不再备份; 可选烧写中英双字幕(同在底部区域, 中文在上大字号, 英文在下小字号半透明)'
+  static description = '把新音轨合并进视频: 原声轨保留, copy 不重编码, 新音轨置为默认并排在首位; 源视频备份为 .old, 结果占用原文件名; 源名带 .old. 时视为备份文件, 结果去除 .old 且不再备份; 可选烧写中英双字幕(同在底部区域, 中文在上大字号, 英文在下小字号半透明; 烧写结果只保留新音轨, webm 源改存为同名 .mkv)'
 
   static examples = [
     '<%= config.bin %> <%= command.id %> input.mp4 bgm.mp3',
@@ -115,7 +116,8 @@ export default class FftAddAudio extends BaseCommand {
     this.log(`正在把 ${audioPath} 合并进 ${videoPath}...`)
     // JSON 模式下不显示烧写进度, 保证输出只有结果 JSON
     const progressStream = this.jsonEnabled() ? null : process.stdout
-    await addAudioToVideo(videoPath, audioPath, {
+    // 烧写字幕时 webm 结果会改存 mkv, 以库返回的实际路径为准
+    const finalPath = await addAudioToVideo(videoPath, audioPath, {
       progressStream,
       subtitleEnPath: subtitleEnPath ?? undefined,
       subtitleZhPath: subtitleZhPath ?? undefined,
@@ -133,7 +135,7 @@ export default class FftAddAudio extends BaseCommand {
       audioPath,
       backupPath: isBackupMode ? conflictPath : null,
       isAudioDeleted: flags['delete-audio'],
-      outputPath,
+      outputPath: finalPath,
       subtitleEnPath: subtitleEnPath ?? null,
       subtitleZhPath: subtitleZhPath ?? null,
       videoPath,

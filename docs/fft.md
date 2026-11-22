@@ -22,7 +22,7 @@
 
 ## `vp fft aa [VIDEO] [AUDIO]`
 
-把新音轨合并进视频: 原声轨保留, copy 不重编码, 新音轨置为默认并排在首位; 源视频备份为 .old, 结果占用原文件名; 源名带 .old. 时视为备份文件, 结果去除 .old 且不再备份; 可选烧写中英双字幕(同在底部区域, 中文在上大字号, 英文在下小字号半透明)
+把新音轨合并进视频: 原声轨保留, copy 不重编码, 新音轨置为默认并排在首位; 源视频备份为 .old, 结果占用原文件名; 源名带 .old. 时视为备份文件, 结果去除 .old 且不再备份; 可选烧写中英双字幕(同在底部区域, 中文在上大字号, 英文在下小字号半透明; 烧写结果只保留新音轨, webm 源改存为同名 .mkv)
 
 ```
 USAGE
@@ -42,7 +42,8 @@ GLOBAL FLAGS
 
 DESCRIPTION
   把新音轨合并进视频: 原声轨保留, copy 不重编码, 新音轨置为默认并排在首位; 源视频备份为 .old, 结果占用原文件名; 源名带
-  .old. 时视为备份文件, 结果去除 .old 且不再备份; 可选烧写中英双字幕(同在底部区域, 中文在上大字号, 英文在下小字号半透明)
+  .old. 时视为备份文件, 结果去除 .old 且不再备份; 可选烧写中英双字幕(同在底部区域, 中文在上大字号, 英文在下小字号半透明;
+  烧写结果只保留新音轨, webm 源改存为同名 .mkv)
 
 ALIASES
   $ vp fft aa
@@ -59,7 +60,7 @@ EXAMPLES
 
 ## `vp fft add-audio [VIDEO] [AUDIO]`
 
-把新音轨合并进视频: 原声轨保留, copy 不重编码, 新音轨置为默认并排在首位; 源视频备份为 .old, 结果占用原文件名; 源名带 .old. 时视为备份文件, 结果去除 .old 且不再备份; 可选烧写中英双字幕(同在底部区域, 中文在上大字号, 英文在下小字号半透明)
+把新音轨合并进视频: 原声轨保留, copy 不重编码, 新音轨置为默认并排在首位; 源视频备份为 .old, 结果占用原文件名; 源名带 .old. 时视为备份文件, 结果去除 .old 且不再备份; 可选烧写中英双字幕(同在底部区域, 中文在上大字号, 英文在下小字号半透明; 烧写结果只保留新音轨, webm 源改存为同名 .mkv)
 
 ```
 USAGE
@@ -79,7 +80,8 @@ GLOBAL FLAGS
 
 DESCRIPTION
   把新音轨合并进视频: 原声轨保留, copy 不重编码, 新音轨置为默认并排在首位; 源视频备份为 .old, 结果占用原文件名; 源名带
-  .old. 时视为备份文件, 结果去除 .old 且不再备份; 可选烧写中英双字幕(同在底部区域, 中文在上大字号, 英文在下小字号半透明)
+  .old. 时视为备份文件, 结果去除 .old 且不再备份; 可选烧写中英双字幕(同在底部区域, 中文在上大字号, 英文在下小字号半透明;
+  烧写结果只保留新音轨, webm 源改存为同名 .mkv)
 
 ALIASES
   $ vp fft aa
@@ -98,7 +100,7 @@ _See code: [src/commands/fft/add-audio.ts](https://github.com/lipanpan-hub/vptoo
 
 ## `vp fft bs [VIDEO] [SUBTITLE]`
 
-把 vtt 字幕烧写(硬字幕)进视频画面: webm 走 AV1 编码, 其余容器优先用 NVENC 硬件编码
+把 vtt 字幕烧写(硬字幕)进视频画面: 优先用 NVENC 硬件编码, 只保留首条音轨; webm 源默认输出 .burned.mkv, 显式 -o *.webm 时走 AV1 软件编码
 
 ```
 USAGE
@@ -111,9 +113,9 @@ ARGUMENTS
 
 FLAGS
   -f, --force                  输出文件已存在时直接覆盖, 不再询问
-  -o, --output=<value>         输出文件路径(默认在源文件旁生成带 .burned 后缀的新文件)
+  -o, --output=<value>         输出文件路径(默认在源文件旁生成带 .burned 后缀的新文件, webm 源改为 .burned.mkv)
       --alignment=<value>      字幕位置(ASS 布局 1-9: 1/2/3 底部, 4/5/6 中部, 7/8/9 顶部, 默认 2)
-      --crf=<value>            视频质量 CRF(0-51, 越小越清晰; webm/AV1 默认 35, 其它容器默认 23)
+      --crf=<value>            视频质量 CRF(0-51, 越小越清晰; 显式 webm 输出(AV1)默认 35, 其余默认 23)
       --font-color=<value>     字幕填充色, 十六进制 #RRGGBB
       --font-name=<value>      字体名(如 "微软雅黑"), 缺省用 ffmpeg 默认字体
       --font-size=<value>      字号(默认 24)
@@ -124,7 +126,8 @@ GLOBAL FLAGS
   --json  Format output as json.
 
 DESCRIPTION
-  把 vtt 字幕烧写(硬字幕)进视频画面: webm 走 AV1 编码, 其余容器优先用 NVENC 硬件编码
+  把 vtt 字幕烧写(硬字幕)进视频画面: 优先用 NVENC 硬件编码, 只保留首条音轨; webm 源默认输出 .burned.mkv, 显式 -o *.webm
+  时走 AV1 软件编码
 
 ALIASES
   $ vp fft bs
@@ -141,7 +144,7 @@ EXAMPLES
 
 ## `vp fft burn-subtitle [VIDEO] [SUBTITLE]`
 
-把 vtt 字幕烧写(硬字幕)进视频画面: webm 走 AV1 编码, 其余容器优先用 NVENC 硬件编码
+把 vtt 字幕烧写(硬字幕)进视频画面: 优先用 NVENC 硬件编码, 只保留首条音轨; webm 源默认输出 .burned.mkv, 显式 -o *.webm 时走 AV1 软件编码
 
 ```
 USAGE
@@ -154,9 +157,9 @@ ARGUMENTS
 
 FLAGS
   -f, --force                  输出文件已存在时直接覆盖, 不再询问
-  -o, --output=<value>         输出文件路径(默认在源文件旁生成带 .burned 后缀的新文件)
+  -o, --output=<value>         输出文件路径(默认在源文件旁生成带 .burned 后缀的新文件, webm 源改为 .burned.mkv)
       --alignment=<value>      字幕位置(ASS 布局 1-9: 1/2/3 底部, 4/5/6 中部, 7/8/9 顶部, 默认 2)
-      --crf=<value>            视频质量 CRF(0-51, 越小越清晰; webm/AV1 默认 35, 其它容器默认 23)
+      --crf=<value>            视频质量 CRF(0-51, 越小越清晰; 显式 webm 输出(AV1)默认 35, 其余默认 23)
       --font-color=<value>     字幕填充色, 十六进制 #RRGGBB
       --font-name=<value>      字体名(如 "微软雅黑"), 缺省用 ffmpeg 默认字体
       --font-size=<value>      字号(默认 24)
@@ -167,7 +170,8 @@ GLOBAL FLAGS
   --json  Format output as json.
 
 DESCRIPTION
-  把 vtt 字幕烧写(硬字幕)进视频画面: webm 走 AV1 编码, 其余容器优先用 NVENC 硬件编码
+  把 vtt 字幕烧写(硬字幕)进视频画面: 优先用 NVENC 硬件编码, 只保留首条音轨; webm 源默认输出 .burned.mkv, 显式 -o *.webm
+  时走 AV1 软件编码
 
 ALIASES
   $ vp fft bs

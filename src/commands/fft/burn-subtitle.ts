@@ -1,5 +1,6 @@
 // 这个命令的作用是把 vtt 字幕永久烧写(硬字幕)进视频画面
 // 交互式选择视频与字幕文件; 字幕要合成进画面, 视频必须重编码, 音频保持不重编码
+// webm 源默认改存 mkv, 以便走 NVENC 硬件编码(WebM 只接受 VP9/AV1, 4K 软件编码太慢)
 
 import {Args, Flags} from '@oclif/core'
 import {existsSync} from 'node:fs'
@@ -30,7 +31,7 @@ export default class FftBurnSubtitle extends BaseCommand {
     subtitle: Args.string({description: '要烧写的 vtt 字幕文件(省略则扫描当前目录交互选择)'}),
   }
 
-  static description = '把 vtt 字幕烧写(硬字幕)进视频画面: webm 走 AV1 编码, 其余容器优先用 NVENC 硬件编码'
+  static description = '把 vtt 字幕烧写(硬字幕)进视频画面: 优先用 NVENC 硬件编码, 只保留首条音轨; webm 源默认输出 .burned.mkv, 显式 -o *.webm 时走 AV1 软件编码'
 
   static examples = [
     '<%= config.bin %> <%= command.id %> input.mp4 sub.vtt',
@@ -41,14 +42,14 @@ export default class FftBurnSubtitle extends BaseCommand {
 
   static flags = {
     alignment: Flags.integer({description: '字幕位置(ASS 布局 1-9: 1/2/3 底部, 4/5/6 中部, 7/8/9 顶部, 默认 2)'}),
-    crf: Flags.integer({description: `视频质量 CRF(${MIN_CRF}-${MAX_CRF}, 越小越清晰; webm/AV1 默认 35, 其它容器默认 23)`}),
+    crf: Flags.integer({description: `视频质量 CRF(${MIN_CRF}-${MAX_CRF}, 越小越清晰; 显式 webm 输出(AV1)默认 35, 其余默认 23)`}),
     'font-color': Flags.string({description: '字幕填充色, 十六进制 #RRGGBB'}),
     'font-name': Flags.string({description: '字体名(如 "微软雅黑"), 缺省用 ffmpeg 默认字体'}),
     'font-size': Flags.integer({description: '字号(默认 24)'}),
     force: Flags.boolean({char: 'f', description: '输出文件已存在时直接覆盖, 不再询问'}),
     'margin-v': Flags.integer({description: '字幕距画面边缘的垂直像素'}),
     'outline-color': Flags.string({description: '字幕描边颜色, 十六进制 #RRGGBB'}),
-    output: Flags.string({char: 'o', description: '输出文件路径(默认在源文件旁生成带 .burned 后缀的新文件)'}),
+    output: Flags.string({char: 'o', description: '输出文件路径(默认在源文件旁生成带 .burned 后缀的新文件, webm 源改为 .burned.mkv)'}),
   }
 
   public async run(): Promise<{outputPath: null | string; subtitlePath: string; videoPath: string}> {

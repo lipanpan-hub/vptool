@@ -91,16 +91,17 @@ export async function addAudioToVideo(
   }
   // #endregion
 
-  // #region 按需把字幕烧写进合并结果
+  // #region 按需把字幕烧写进合并结果(webm 烧写后改存 mkv, 最终路径可能换扩展名)
+  let finalPath = outputPath
   if (options.subtitleZhPath || options.subtitleEnPath) {
-    await burnSubtitleIntoOutput(outputPath, options.subtitleZhPath, options.subtitleEnPath, options.progressStream)
-    logger?.log(`字幕已烧写进: ${outputPath}`)
+    finalPath = await burnSubtitleIntoOutput(outputPath, options.subtitleZhPath, options.subtitleEnPath, options.progressStream)
+    logger?.log(`字幕已烧写进: ${finalPath}`)
   }
   // #endregion
 
   if (isBackupMode) logger?.log(`源视频已备份为: ${mergeInputPath}`)
-  logger?.log(`已生成: ${outputPath}`)
-  return outputPath
+  logger?.log(`已生成: ${finalPath}`)
+  return finalPath
 }
 
 // 以源视频(或其备份)为输入调用 ffmpeg, 输出到合并结果路径
@@ -160,15 +161,17 @@ async function runMerge(
 // #endregion
 
 // #region 烧写字幕
-// 把中英字幕按各自样式烧写进合并结果: 先烧到 .burned 中间文件, 成功后替换合并结果, 输出文件名保持不变
-// 至少传入一条字幕; 只传其一时另一路按缺省跳过
+// 把中英字幕按各自样式烧写进合并结果: 先烧到 .burned 中间文件, 成功后替换合并结果并返回最终路径
+// 文件名主体保持不变, 扩展名随烧写输出容器(webm -> mkv); 至少传入一条字幕, 只传其一时另一路按缺省跳过
 async function burnSubtitleIntoOutput(
   outputPath: string,
   subtitleZhPath: string | undefined,
   subtitleEnPath: string | undefined,
   progressStream?: NodeJS.WriteStream | null,
-): Promise<void> {
+): Promise<string> {
   const burnedPath = buildBurnedPath(outputPath)
+  // x.burned.mkv -> x.mkv: 去掉 .burned 段即为最终文件名
+  const finalPath = burnedPath.replace(/\.burned(\.[^.]+)$/, '$1')
   // 中英文字幕同在底部区域, 中文靠 MarginV 抬高到英文上方; 先烧中文再烧英文, 叠放次序不影响可读性
   const subtitleInputs: SubtitleInput[] = []
   if (subtitleZhPath) subtitleInputs.push({path: subtitleZhPath, style: ZH_SUBTITLE_STYLE})
@@ -184,6 +187,7 @@ async function burnSubtitleIntoOutput(
   }
 
   rmSync(outputPath)
-  renameSync(burnedPath, outputPath)
+  renameSync(burnedPath, finalPath)
+  return finalPath
 }
 // #endregion

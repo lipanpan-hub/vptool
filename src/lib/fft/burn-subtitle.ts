@@ -111,9 +111,12 @@ export function buildSubtitleFilter(subtitlePath: string, style: SubtitleStyle =
   return `subtitles=${args.join(':')}`
 }
 
-// 输出到源文件旁: input.mp4 -> input.burned.mp4, 不覆盖源视频
+// 默认输出时需要换容器的源扩展名: WebM 只接受 VP8/VP9/AV1, 4K 下软件 AV1 编码太慢, 改存 mkv 以便走 NVENC 且音频仍可 copy
+const BURNED_EXTENSION_OVERRIDES: Readonly<Record<string, string>> = {'.webm': '.mkv'}
+
+// 输出到源文件旁: input.mp4 -> input.burned.mp4, input.webm -> input.burned.mkv, 不覆盖源视频
 export function buildBurnedPath(videoPath: string): string {
-  return videoPath.replace(/(\.[^.]+)$/, '.burned$1')
+  return videoPath.replace(/(\.[^.]+)$/, (extension) => `.burned${BURNED_EXTENSION_OVERRIDES[extension.toLowerCase()] ?? extension}`)
 }
 // #endregion
 
@@ -131,8 +134,8 @@ interface ContainerEncodingStrategy {
 // WebM 音频只允许 Vorbis/Opus, 源音频已是其中之一时直接复制, 否则转 Opus
 const WEBM_AUDIO_CODECS = new Set(['opus', 'vorbis'])
 
-// WebM 容器: NVENC 没有可用的 VP9/AV1 编码器, 故选软件 AV1(SVT-AV1)
-// 实测同源下 SVT-AV1 比 libvpx-vp9 快约 2.3 倍, 体积还小约 37%
+// WebM 容器(仅显式指定 .webm 输出时使用, 默认输出已改存 mkv): NVENC 没有可用的 VP9/AV1 编码器, 故选软件 AV1(SVT-AV1)
+// 实测同源下 SVT-AV1 比 libvpx-vp9 快约 2.3 倍, 体积还小约 37%; 但 4K 源只有约 1x(30fps)/0.5x(60fps)
 const WEBM_STRATEGY: ContainerEncodingStrategy = {
   buildAudioArgs: (sourceAudioCodec) =>
     ((sourceAudioCodec !== null) && WEBM_AUDIO_CODECS.has(sourceAudioCodec))
@@ -144,9 +147,11 @@ const WEBM_STRATEGY: ContainerEncodingStrategy = {
 }
 
 // 兜底策略(NVIDIA GPU 可用): 走硬件编码器, 实测比 libx264 medium 快约 6 倍
+// 4K AV1 源实测(RTX 2070, 屏幕录制/4K60 实拍): hevc p4 cq23 的 VMAF 97.27/96.84, SVT-AV1 crf35 为 97.29/94.08
+// 速度约为 SVT-AV1 的 3 倍; 体积比 h264_nvenc p1 小 18%/42%, 速度慢约 25%, 体积优先故选 hevc
 const NVENC_STRATEGY: ContainerEncodingStrategy = {
   buildAudioArgs: () => ['-c:a', 'copy'],
-  buildVideoArgs: (crf) => ['-c:v', 'h264_nvenc', '-preset', 'p4', '-cq', String(crf), '-pix_fmt', 'yuv420p'],
+  buildVideoArgs: (crf) => ['-c:v', 'hevc_nvenc', '-preset', 'p4', '-cq', String(crf), '-pix_fmt', 'yuv420p'],
   defaultCrf: 23,
   extensions: [],
 }
@@ -177,14 +182,15 @@ function resolveEncodingStrategy(outputPath: string, isNvencUsable: boolean): Co
 // 探测结果缓存, 避免同一进程内重复试探
 let isNvencAvailable: null | boolean = null
 
-// 用最小输入试编一帧, 退出码为 0 即视为可用(无 NVIDIA GPU 或驱动过旧时会失败)
-async function detectNvencAvailability(ffmpegPath: string): Promise<boolean> {
+// 用小尺寸输入试编一帧, 退出码为 0 即视为可用(无 NVIDIA GPU 或驱动过旧时会失败)
+// 尺寸不能太小: 128x128 会报 "Frame Dimension less than the minimum supported value", 导致有显卡也被判为不可用
+export async function detectNvencAvailability(ffmpegPath: string): Promise<boolean> {
   if (isNvencAvailable !== null) return isNvencAvailable
 
   isNvencAvailable = await new Promise<boolean>((resolve) => {
     const proc = spawn(ffmpegPath, [
       '-v', 'error',
-      '-f', 'lavfi', '-i', 'color=black:s=128x128:d=0.1',
+      '-f', 'lavfi', '-i', 'color=black:s=256x256:d=0.1',
       '-c:v', 'h264_nvenc',
       '-f', 'null', '-',
     ])
@@ -316,6 +322,9 @@ export async function burnSubtitle(
       '-v', 'error',
       '-y',
       '-i', videoPath,
+      // 只保留首条视频与首条音轨(add-audio 合并后首条即新音轨), 不依赖 ffmpeg 自动选流; ? 表示源无音轨时跳过
+      '-map', '0:v:0',
+      '-map', '0:a:0?',
       // 用 subtitles 滤镜把字幕渲染进画面, 因此视频必须重编码
       '-vf', filter,
       ...strategy.buildVideoArgs(crf),

@@ -114,6 +114,8 @@ Agent 的终端不是 TTY，交互提示无法可靠应答。已验证：在 pws
   - `--min-silence`：最短静音秒数，默认 `0.5`
   - `--padding`：语音首尾保留秒数，默认 `0.1`
   - 负数参数用等号写法：`--threshold=-40dB`
+- `vp fft burn-subtitle <video> <sub.vtt>`（`vp fft bs`）：把字幕烧成硬字幕，视频重编码（优先 NVENC），只保留首条音轨。默认产物 `<名称>.burned.<ext>`，webm 源改为 `<名称>.burned.mkv`；`-o` 指定输出，`-f` 跳过覆盖确认（`--json` 下输出已存在必须加 `-f`）。
+- `vp fft add-audio <video> <audio>`（`vp fft aa`）：把新音轨合并进视频并设为默认，源视频改名为 `.old` 备份。传 `--subtitle-zh/--subtitle-en` 时合并后再烧录字幕，结果只保留新音轨，webm 源的最终产物是同名 `.mkv`（原 `.webm` 合并结果被替换掉），以 `--json` 返回的 `outputPath` 为准。
 - `vp fft video-split-copy <video>`（`vp fft vsc`）：无损切割（`-c copy` 不重编码）。默认交互式逐段录入起止时间，每段切完询问是否继续；产物在同目录按序号命名 `<名称>_01.<ext>`、`_02.<ext>`…。也可用 `--start <起> --end <止>` 直接切单段（`--json` 模式必须用这种写法）。
 
 ### VTT 字幕 `vp vtt`
