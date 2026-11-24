@@ -58,3 +58,7 @@
 ## 解析第三方库输出前先实测一次
 
 - 封装库可能改掉底层 CLI 的输出格式（如 ytdlp-nodejs 注入 `--progress-template`），按原生 CLI 的日志格式写正则会静默失效。先跑一次真实命令确认输出，再决定从哪里取数据。
+
+## 下载功能改动后要按站点逐个实测
+
+- 曾为解决 YouTube 限流引入 `--load-info-json` 复用元信息，只测了 YouTube，导致 B 站 `--best` 静默丢失 ai-zh 字幕（B 站字幕只在带 `--write-subs` 提取时才进 info）。改下载链路后 YouTube 与 B 站都要跑一次 `node bin/run.js dl <url> --best --output-dir testmp/xxx --json` 并检查产物。

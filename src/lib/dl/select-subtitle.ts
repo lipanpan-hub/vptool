@@ -39,7 +39,7 @@ export interface SubtitlePlan {
 const BILIBILI_AI_ZH_SUBTITLE_LANG = 'ai-zh'
 
 // 各站点的字幕计划策略, 按 yt-dlp 的 extractor_key 索引
-// B 站字幕信息只在请求写字幕时才会提取(-J 拿不到), 无法预先判断是否存在, 因此直接请求; 缺失时 yt-dlp 仅提示不报错
+// B 站字幕信息只在请求写字幕时才会提取(fetchVideoInfo 已附带 writeSubs), 这里直接请求 ai-zh; 缺失时 yt-dlp 仅提示不报错
 const SUBTITLE_PLAN_RESOLVERS: Record<string, (videoInfo: VideoInfo) => SubtitlePlan> = {
   BiliBili: () => ({autoLangs: [], manualLangs: [BILIBILI_AI_ZH_SUBTITLE_LANG]}),
   Youtube: (videoInfo) => ({autoLangs: resolveAutoSubtitleLangs(videoInfo), manualLangs: []}),

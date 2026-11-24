@@ -4,8 +4,15 @@ import {type VideoInfo, YtDlp} from 'ytdlp-nodejs'
 
 export async function fetchVideoInfo(url: string, useCookies: boolean): Promise<VideoInfo> {
   const ytDlp = new YtDlp()
-  const options = useCookies ? {cookiesFromBrowser: 'firefox' as const} : {}
-  const videoInfo = (await ytDlp.getInfoAsync(url, options)) as VideoInfo
+  // 等同 getInfoAsync(-J --flat-playlist), 但其 InfoOptions 不支持 writeSubs, 故直接用 execAsync
+  // B 站只有请求写字幕时才提取字幕列表(否则 subtitles 为空, 下载时 --load-info-json 复用后下不到字幕); 配合 -J 不会落盘字幕文件
+  const result = await ytDlp.execAsync(url, {
+    dumpSingleJson: true,
+    flatPlaylist: true,
+    writeSubs: true,
+    ...(useCookies ? {cookiesFromBrowser: 'firefox'} : {}),
+  })
+  const videoInfo = JSON.parse(result.output) as VideoInfo
   if (!videoInfo) {
     throw new Error('无法获取视频信息')
   }

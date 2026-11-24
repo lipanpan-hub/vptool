@@ -169,7 +169,8 @@ const LIBX264_STRATEGY: ContainerEncodingStrategy = {
 const CONTAINER_STRATEGIES = [WEBM_STRATEGY]
 
 // 先按输出容器扩展名查登记表; 未登记时再按硬件编码器可用性在 NVENC / libx264 间二选一
-function resolveEncodingStrategy(outputPath: string, isNvencUsable: boolean): ContainerEncodingStrategy {
+// (镜像等其他需要重编码视频的命令也复用本策略)
+export function resolveEncodingStrategy(outputPath: string, isNvencUsable: boolean): ContainerEncodingStrategy {
   const extension = extname(outputPath).toLowerCase()
   const registered = CONTAINER_STRATEGIES.find((strategy) => strategy.extensions.includes(extension))
   if (registered) return registered
@@ -241,22 +242,23 @@ export function parseFfmpegProgress(chunk: string): FfmpegProgressSample | null 
 }
 
 // 渲染单行进度: 进度条 + 百分比 + 已处理/总时长 + 转码速度
-export function renderProgressLine(sample: FfmpegProgressSample, totalSeconds: number): string {
+export function renderProgressLine(sample: FfmpegProgressSample, totalSeconds: number, label = '烧写进度'): string {
   const speed = sample.speed ? ` ${sample.speed}` : ''
   if (totalSeconds <= 0) {
     // 拿不到总时长时退化为只显示已处理时间与速度
-    return `烧写进度: ${formatClock(sample.processedSeconds)}${speed}`
+    return `${label}: ${formatClock(sample.processedSeconds)}${speed}`
   }
 
   const ratio = Math.min(1, sample.processedSeconds / totalSeconds)
   const filled = Math.round(ratio * PROGRESS_BAR_WIDTH)
   const bar = `${'='.repeat(filled)}${' '.repeat(PROGRESS_BAR_WIDTH - filled)}`
 
-  return `烧写进度: [${bar}] ${(ratio * 100).toFixed(1)}% ${formatClock(sample.processedSeconds)}/${formatClock(totalSeconds)}${speed}`
+  return `${label}: [${bar}] ${(ratio * 100).toFixed(1)}% ${formatClock(sample.processedSeconds)}/${formatClock(totalSeconds)}${speed}`
 }
 
 // 就地刷新单行进度: 每次先抹掉上一次的内容再写新行, 避免新行更短时残留尾部字符
-class ProgressLine {
+// (镜像等其他重编码命令也复用本类)
+export class ProgressLine {
   private readonly isEnabled: boolean
   private lastLength = 0
 
