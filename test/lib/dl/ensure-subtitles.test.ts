@@ -74,7 +74,24 @@ describe('ensure-subtitles', () => {
 
       expect(caughtError?.message).to.include('zh-Hans')
       expect(caughtError?.message).to.not.include('en,')
-      expect(store.requestedLangsPerAttempt).to.deep.equal([['en', 'zh-Hans'], ['zh-Hans']])
+      // 首次下载 + 2 次重试
+      expect(store.requestedLangsPerAttempt).to.deep.equal([['en', 'zh-Hans'], ['zh-Hans'], ['zh-Hans']])
+    })
+
+    it('复现: 首次下载立即执行不等待, 成功后不再重试', async () => {
+      const store = buildFakeSubtitleStore([], [['en', 'zh-Hans']])
+      const sleepDelays: number[] = []
+      const retryDownloader = new SubtitleRetryDownloader({
+        ...store,
+        maxRetries: 3,
+        retryDelayMs: 20_000,
+        async sleep(delayMs) {
+          sleepDelays.push(delayMs)
+        },
+      })
+      await retryDownloader.ensure(['en', 'zh-Hans'])
+      expect(store.requestedLangsPerAttempt).to.deep.equal([['en', 'zh-Hans']])
+      expect(sleepDelays).to.deep.equal([])
     })
   })
 })

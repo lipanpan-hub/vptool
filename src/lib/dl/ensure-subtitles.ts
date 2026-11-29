@@ -14,7 +14,7 @@ const DEFAULT_MAX_RETRIES = 3
 const DEFAULT_RETRY_DELAY_MS = 20_000
 
 export interface SubtitleRetryOptions {
-  // 补下载指定语言的字幕(失败只降级为 WARNING, 不抛错)
+  // 下载指定语言的字幕(单次失败不抛错, 由调用方根据落盘结果判断)
   downloadSubtitles: (langs: string[]) => Promise<void>
   // 返回指定语言中尚未落盘的语言
   listMissingLangs: (langs: string[]) => string[]
@@ -24,8 +24,8 @@ export interface SubtitleRetryOptions {
   sleep?: (delayMs: number) => Promise<void>
 }
 
-// 字幕请求遇 YouTube 限流(429)时 yt-dlp 只输出 WARNING, 视频照常下载但字幕缺失
-// 视频下载完成后检查缺失的字幕, 等待后只补下缺失语言, 重试用尽仍缺失则报错
+// 字幕不随视频主下载: 字幕地址返回空内容(Did not get any data blocks)或 429 时, yt-dlp 会放弃整个视频
+// 视频下载完成后立即下载字幕, 仍缺失的语言等待后只补下缺失部分, 重试用尽仍缺失则报错
 export class SubtitleRetryDownloader {
   private readonly downloadSubtitles: (langs: string[]) => Promise<void>
   private readonly listMissingLangs: (langs: string[]) => string[]
@@ -47,10 +47,15 @@ export class SubtitleRetryDownloader {
 
   async ensure(langs: string[]): Promise<void> {
     let missingLangs = this.listMissingLangs(langs)
+    if (missingLangs.length === 0) return
+
+    // 首次下载不等待
+    await this.downloadSubtitles(missingLangs)
+    missingLangs = this.listMissingLangs(missingLangs)
 
     for (let retryIndex = 1; missingLangs.length > 0; retryIndex++) {
       if (retryIndex > this.maxRetries) {
-        throw new Error(`字幕下载失败(YouTube 可能正在限流), 已重试 ${this.maxRetries} 次仍缺少: ${missingLangs.join(', ')}; 视频已保存, 请稍后重新执行同一命令补齐字幕`)
+        throw new Error(`字幕下载失败(YouTube 可能正在限流, 或该视频的字幕暂无数据), 已重试 ${this.maxRetries} 次仍缺少: ${missingLangs.join(', ')}; 视频已保存, 请稍后重新执行同一命令补齐字幕`)
       }
 
       this.logger?.log(`⚠ 缺少字幕 ${missingLangs.join(', ')}, ${this.retryDelayMs / 1000} 秒后第 ${retryIndex}/${this.maxRetries} 次补下载...`)

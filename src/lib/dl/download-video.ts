@@ -86,17 +86,13 @@ async function extractAudioFromResult(result: any, logger?: {log: (message: stri
   logger?.log(`✓ 音频已保存: ${mp3Path}`)
 }
 
-// 按字幕计划配置 builder: 人工字幕走 --write-subs, 自动字幕走 --write-auto-subs, 两者共用 --sub-langs
+// 按字幕计划配置 builder: 只随视频主下载人工字幕(--write-subs, 如 B 站 ai-zh)
+// 自动字幕不能放进主下载: 字幕地址返回空内容或 429 时 yt-dlp 会放弃整个视频(--ignore-errors 也无效), 改由 ensureAutoSubtitles 在视频下完后单独下载
 // 字幕与视频同目录同名落盘(如 "标题.en-orig.vtt"、"标题.ai-zh.srt"), 格式优先 vtt, 没有 vtt 时取站点最优格式
 function applySubtitlePlan(builder: Download, subtitlePlan: SubtitlePlan): void {
-  const allLangs = [...subtitlePlan.manualLangs, ...subtitlePlan.autoLangs]
-  if (allLangs.length === 0) return
+  if (subtitlePlan.manualLangs.length === 0) return
 
-  if (subtitlePlan.manualLangs.length > 0) builder.writeSubs()
-  if (subtitlePlan.autoLangs.length > 0) builder.writeAutoSubs()
-  builder.subLangs(allLangs).addOption('subFormat', 'vtt/best')
-  // 字幕下载失败(如机翻 zh-Hans 遇 HTTP 429)默认会中止整个下载; --ignore-errors 将其降级为 WARNING 继续下载视频
-  // 视频本身下载失败时 yt-dlp 仍以非零退出码结束, 不会被吞掉
+  builder.writeSubs().subLangs(subtitlePlan.manualLangs).addOption('subFormat', 'vtt/best')
   builder.addOption('ignoreErrors', true)
 }
 
@@ -131,10 +127,11 @@ async function ensureAutoSubtitles(context: EnsureAutoSubtitlesContext): Promise
         .addOption('ignoreErrors', true)
         .on('stderr', (data: string) => {
           const message = data.trim()
-          if (message.startsWith('WARNING: Unable to download video subtitles')) logger?.log(message)
+          if (message.startsWith('WARNING: Unable to download video subtitles') || message.startsWith('ERROR:')) logger?.log(message)
         })
       if (useCookies) builder.cookiesFromBrowser('firefox')
-      await builder.run()
+      // 字幕地址返回空内容时 yt-dlp 以非零退出码结束, 此处吞掉, 由 ensure 根据落盘结果决定是否重试/报错
+      await builder.run().catch(() => {})
     },
     listMissingLangs: (langs) => findMissingSubtitleLangs(videoPath, langs),
     logger,
@@ -192,18 +189,18 @@ export async function downloadVideo(
   
   try {
     // 使用 download builder API
-    // 等同命令: yt-dlp --load-info-json <元信息文件> -f <formatId> -o "<outputDir>/<域名>/<频道名>/<标题前15字符>/<标题前120字符>.<扩展名>" --replace-in-metadata title,channel,uploader "<零宽字符正则>" "" --progress --newline [--cookies-from-browser firefox] -- <url>
+    // 等同命令: yt-dlp --load-info-json <元信息文件> -f <formatId> -o "<outputDir>/<域名>/<频道名>/<标题前25字符>/<标题前120字符>.<扩展名>" --replace-in-metadata title,channel,uploader "<零宽字符正则>" "" --progress --newline [--cookies-from-browser firefox] -- <url>
     // 指定 --load-info-json 后 yt-dlp 忽略 URL(builder 强制要求 URL, 故仍传入)
     // 注意: ytdlp-nodejs 的 .output() 是目录语义(内部自动追加 /%(title)s.%(ext)s), 自定义文件名模板必须用 .setOutputTemplate()
     // 频道名优先取 channel, 缺失时回退 uploader(如 B 站), 避免出现 NA 文件夹
     // 每个视频放在标题缩写文件夹内, 字幕/mp3/简介跟随视频文件名落在其中
-    // 文件夹名的标题截断为 15 字符以压缩路径长度(Windows MAX_PATH 为 259 字符), 文件名的标题宽松截断为 120 字符, 频道名不截断
+    // 文件夹名的标题截断为 25 字符以压缩路径长度(Windows MAX_PATH 为 259 字符), 文件名的标题宽松截断为 120 字符, 频道名不截断
     // 零宽字符(U+200B-U+200F, U+2060, U+FEFF)在生成文件名前从元数据中剔除(替换先于截断); FIELDS 必须用逗号分隔, 用 | 不生效
     const builder = ytdlp
       .download(url)
       .addOption('loadInfoJson', infoJsonPath)
       .addOption('format', formatId)
-      .setOutputTemplate(`${outputDir}/%(webpage_url_domain)s/%(channel,uploader)s/%(title).15s/%(title).120s.%(ext)s`)
+      .setOutputTemplate(`${outputDir}/%(webpage_url_domain)s/%(channel,uploader)s/%(title).25s/%(title).120s.%(ext)s`)
       .addArgs('--replace-in-metadata', 'title,channel,uploader', String.raw`[\u200b-\u200f\u2060\ufeff]`, '')
       .addArgs('--progress', '--newline')
       .on('progress', (progress: any) => {
@@ -288,7 +285,7 @@ export async function downloadVideo(
       await ensureAutoSubtitles({infoJsonPath, logger, subtitlePlan, url, useCookies, videoPath})
     }
 
-    // 返回视频所在目录(即 <标题前15字符> 文件夹, 字幕/mp3/简介等附带产物都在其中)
+    // 返回视频所在目录(即 <标题前25字符> 文件夹, 字幕/mp3/简介等附带产物都在其中)
     return videoPath ? dirname(videoPath) : undefined
   } catch (error) {
     if (lastProgressLength > 0) {

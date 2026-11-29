@@ -59,6 +59,17 @@
 
 - 封装库可能改掉底层 CLI 的输出格式（如 ytdlp-nodejs 注入 `--progress-template`），按原生 CLI 的日志格式写正则会静默失效。先跑一次真实命令确认输出，再决定从哪里取数据。
 
+## YouTube 下载报格式不可用时先升级 yt-dlp
+
+- 报 `Requested format is not available` 时先直接跑 `node_modules\ytdlp-nodejs\bin\yt-dlp.exe -J <url>` 看 stderr。出现 `n challenge solving failed` 时说明 yt-dlp 版本过旧，不是代码 bug。
+- 升级用 `node bin/run.js dl updatebin`。`dl check --update` 在文件已存在时直接跳过，不会升级。
+
 ## 下载功能改动后要按站点逐个实测
 
 - 曾为解决 YouTube 限流引入 `--load-info-json` 复用元信息，只测了 YouTube，导致 B 站 `--best` 静默丢失 ai-zh 字幕（B 站字幕只在带 `--write-subs` 提取时才进 info）。改下载链路后 YouTube 与 B 站都要跑一次 `node bin/run.js dl <url> --best --output-dir testmp/xxx --json` 并检查产物。
+
+## YouTube 报 "Did not get any data blocks" 先查字幕
+
+- 这是字幕地址(timedtext)返回空内容触发的 DownloadError, 不是视频流问题。`--ignore-errors` 对它无效, yt-dlp 会放弃整个视频, 表现为"没有任何下载进度就失败"。
+- 定位: 只跑 `yt-dlp --skip-download --write-auto-subs --sub-langs en-orig <url>`, 换其他视频(如 jNQXAC9IVRw)对比。曾遇到某视频 en/en-orig/zh-Hans 全部为空, 是 YouTube 侧数据问题。
+- 对策: 自动字幕不放进主下载, 视频下完后由 `ensureAutoSubtitles` 单独补下, 字幕失败不影响视频/mp3/简介/封面。
