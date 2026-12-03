@@ -73,3 +73,10 @@
 - 这是字幕地址(timedtext)返回空内容触发的 DownloadError, 不是视频流问题。`--ignore-errors` 对它无效, yt-dlp 会放弃整个视频, 表现为"没有任何下载进度就失败"。
 - 定位: 只跑 `yt-dlp --skip-download --write-auto-subs --sub-langs en-orig <url>`, 换其他视频(如 jNQXAC9IVRw)对比。曾遇到某视频 en/en-orig/zh-Hans 全部为空, 是 YouTube 侧数据问题。
 - 对策: 自动字幕不放进主下载, 视频下完后由 `ensureAutoSubtitles` 单独补下, 字幕失败不影响视频/mp3/简介/封面。
+
+## 输出路径让 yt-dlp 自己算, 不要在 TS 里重复实现
+
+- yt-dlp 在 Windows 上会把路径段结尾的空格/点替换为 `#`, 非法字符替换为全角字符(`:`→`：`, `?`→`？`), 在 TS 里模仿容易和视频下载的目录对不上。
+- 需要拿到成品路径时用 `--print-to-file filename <临时文件>` 配合 `-o` 模板读回; `--dump-single-json` 的 JSON 里没有 `filename`/`_filename`。模板和零宽字符参数统一放在 `src/lib/dl/output-template.ts`。
+- ytdlp-nodejs 的 `extractorArgs: {youtube: [a, b]}` 用空格拼接数组元素(`youtube:a b`), yt-dlp 要求分号, 所以必须合并成单个元素 `['a;b']`。否则 `max_comments` 失效, 会无限抓取评论(表现为进程挂住, stderr 出现 "comments looping")。
+- `ytdlp.execAsync` 超时后 yt-dlp 子进程可能残留, 测试后要用 `Get-CimInstance Win32_Process -Filter "Name='yt-dlp.exe'"` 查看并清理, 清理前先确认不是用户自己的下载任务。
