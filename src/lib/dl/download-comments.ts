@@ -89,11 +89,28 @@ export class VideoCommentsDownloader {
     }
 
     await mkdir(dirname(commentsPath), {recursive: true})
-    await writeFile(commentsPath, JSON.stringify(comments, null, 2), 'utf8')
+    const savedComments = limitComments(comments, videoInfo, options.maxComments, logger)
+    await writeFile(commentsPath, JSON.stringify(savedComments, null, 2), 'utf8')
     logger?.log(`✓ 已保存: ${commentsPath}`)
 
-    return {commentCount: comments.length, commentsPath, title: videoInfo.title, videoId: videoInfo.id}
+    return {commentCount: savedComments.length, commentsPath, title: videoInfo.title, videoId: videoInfo.id}
   }
+}
+
+// B 站评论由 yt-dlp 固定排序全量抓取, 抓取阶段不受数量限制, 只能在落盘前按 --max-comments 截断
+// YouTube 已由 extractor 参数在抓取阶段限制, 不在此处理
+function limitComments(
+  comments: unknown[],
+  videoInfo: VideoInfo,
+  maxComments: number,
+  logger?: {log: (message: string) => void},
+): unknown[] {
+  if (videoInfo.extractor_key !== 'BiliBili' || maxComments <= 0 || comments.length <= maxComments) {
+    return comments
+  }
+
+  logger?.log(`⚠ B 站评论抓取阶段无数量上限, 已按 --max-comments 截断为 ${maxComments} 条 (共抓取 ${comments.length} 条)`)
+  return comments.slice(0, maxComments)
 }
 
 // max_comments 不传时 yt-dlp 默认抓取全部评论, 因此 0 显式映射为 all

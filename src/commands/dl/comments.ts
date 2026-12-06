@@ -1,11 +1,12 @@
 import {Args, Flags} from '@oclif/core'
-import {join} from 'node:path'
+import {dirname, join} from 'node:path'
 
 import {BaseCommand} from '../../lib/base-command.js'
 import {ToolConfigManager} from '../../lib/config/index.js'
 import {type CommentSortOrder, type CommentsDownloadResult, VideoCommentsDownloader} from '../../lib/dl/download-comments.js'
 import {formatVideoError} from '../../lib/dl/handle-fetch-error.js'
 import {selectPrefix} from '../../lib/dl/select-prefix.js'
+import {spawnShellAt} from '../../lib/dl/spawn-shell.js'
 
 export default class DlComments extends BaseCommand {
   static aliases = ['dl:cm', 'dl:comment']
@@ -14,24 +15,25 @@ export default class DlComments extends BaseCommand {
     url: Args.string({description: '视频链接', required: true}),
   }
 
-  static description = '下载视频评论（保存为 JSON，yt-dlp 仅对 YouTube 等部分站点支持评论抓取）'
+  static description = '下载视频评论（保存为 JSON，YouTube 与 B 站由 yt-dlp 抓取评论）'
 
   static examples = [
     '<%= config.bin %> <%= command.id %> https://www.youtube.com/watch?v=dQw4w9WgXcQ',
     '<%= config.bin %> <%= command.id %> https://www.youtube.com/watch?v=dQw4w9WgXcQ --max-comments 0',
     '<%= config.bin %> <%= command.id %> https://www.youtube.com/watch?v=dQw4w9WgXcQ --sort new -o ~/Downloads',
+    '<%= config.bin %> <%= command.id %> https://www.bilibili.com/video/BV1xx411c7mu',
   ]
 
   static flags = {
     'max-comments': Flags.integer({
       char: 'n',
       default: 1000,
-      description: '最多抓取的评论条数（0 表示不限制）',
+      description: '最多保留的评论条数（0 表示不限制；YouTube 在抓取阶段限制，B 站抓取后截断）',
     }),
     sort: Flags.string({
       char: 's',
       default: 'top',
-      description: '评论排序: top（热门）/ new（最新）',
+      description: '评论排序: top（热门）/ new（最新）；仅 YouTube 生效，B 站排序由 yt-dlp 固定',
       options: ['top', 'new'],
     }),
     // 注意与 --output 区分: --output 是基目录(还会追加交互选择的 prefix), --output-dir 是最终目录
@@ -90,6 +92,15 @@ export default class DlComments extends BaseCommand {
       )
 
       this.log(`\n✅ 评论下载完成, 共 ${result.commentCount} 条`)
+
+      // 沿用 vp dl video 的机制: 在评论文件所在目录直接 spawn 交互式 shell, exit 退出后返回
+      // JSON 模式面向程序调用, 跳过交互式子 shell
+      if (result.commentsPath && !this.jsonEnabled()) {
+        const commentsDir = dirname(result.commentsPath)
+        this.log(`\n进入目录: ${commentsDir} (输入 exit 退出并返回)`)
+        await spawnShellAt(commentsDir)
+      }
+
       return result
     } catch (error) {
       this.error(formatVideoError(error, useCookies, 'download'))
