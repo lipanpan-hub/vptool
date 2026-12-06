@@ -94,6 +94,9 @@
       "douyin": {
         "description": "解析并下载抖音视频（可自动抽取音频）"
       },
+      "tk": {
+        "description": "下载 TikTok 视频评论（通过 TikHub 接口）"
+      },
       "fft": {
         "description": "基于 ffmpeg 的音视频处理（如从视频无损抽取音频）"
       },
