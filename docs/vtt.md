@@ -4,6 +4,7 @@
 处理 VTT 字幕（单行压缩、按分段重新打时间戳等）
 
 * [`vp vtt restamp [VTT] [TEXT]`](#vp-vtt-restamp-vtt-text)
+* [`vp vtt srt2vtt [SRT]`](#vp-vtt-srt2vtt-srt)
 * [`vp vtt zip [FILE]`](#vp-vtt-zip-file)
 
 ## `vp vtt restamp [VTT] [TEXT]`
@@ -35,6 +36,39 @@ EXAMPLES
 ```
 
 _See code: [src/commands/vtt/restamp.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/vtt/restamp.ts)_
+
+## `vp vtt srt2vtt [SRT]`
+
+将 SRT 字幕转换为 VTT 字幕
+
+```
+USAGE
+  $ vp vtt srt2vtt [SRT] [--json] [-m] [-o <value>]
+
+ARGUMENTS
+  [SRT]  SRT 字幕文件路径(省略则从当前目录交互选择)
+
+FLAGS
+  -m, --multi           输出多 cue 版本: 每条原 cue 单独成块(默认合并为单条 cue 并内嵌各 cue 起始时间戳)
+  -o, --output=<value>  输出文件路径(默认在原文件旁生成 *.vtt 或 *.multi.vtt)
+
+GLOBAL FLAGS
+  --json  Format output as json.
+
+DESCRIPTION
+  将 SRT 字幕转换为 VTT 字幕
+
+EXAMPLES
+  $ vp vtt srt2vtt demo.srt
+
+  $ vp vtt srt2vtt demo.srt -o out.vtt
+
+  $ vp vtt srt2vtt demo.srt -m
+
+  $ vp vtt srt2vtt
+```
+
+_See code: [src/commands/vtt/srt2vtt.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/vtt/srt2vtt.ts)_
 
 ## `vp vtt zip [FILE]`
 

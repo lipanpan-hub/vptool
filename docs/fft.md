@@ -11,6 +11,8 @@
 * [`vp fft cs [AUDIO] [SPEED]`](#vp-fft-cs-audio-speed)
 * [`vp fft ea [VIDEO]`](#vp-fft-ea-video)
 * [`vp fft extract-audio [VIDEO]`](#vp-fft-extract-audio-video)
+* [`vp fft mi [VIDEO]`](#vp-fft-mi-video)
+* [`vp fft mirror [VIDEO]`](#vp-fft-mirror-video)
 * [`vp fft pb [MEDIA]`](#vp-fft-pb-media)
 * [`vp fft probe [MEDIA]`](#vp-fft-probe-media)
 * [`vp fft ra [AUDIO]`](#vp-fft-ra-audio)
@@ -317,6 +319,78 @@ EXAMPLES
 ```
 
 _See code: [src/commands/fft/extract-audio.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/fft/extract-audio.ts)_
+
+## `vp fft mi [VIDEO]`
+
+生成视频的左右镜像版本(hflip): 优先用 NVENC 硬件编码, 音频不重编码; webm 源默认输出 .mirrored.mkv
+
+```
+USAGE
+  $ vp fft mi [VIDEO] [--json] [--crf <value>] [-f] [-o <value>]
+
+ARGUMENTS
+  [VIDEO]  源视频文件(省略则扫描当前目录交互选择)
+
+FLAGS
+  -f, --force           输出文件已存在时直接覆盖, 不再询问
+  -o, --output=<value>  输出文件路径(默认在源文件旁生成带 .mirrored 后缀的新文件, webm 源改为 .mirrored.mkv)
+      --crf=<value>     视频质量 CRF(0-51, 越小越清晰; 默认随编码策略, 通常为 23)
+
+GLOBAL FLAGS
+  --json  Format output as json.
+
+DESCRIPTION
+  生成视频的左右镜像版本(hflip): 优先用 NVENC 硬件编码, 音频不重编码; webm 源默认输出 .mirrored.mkv
+
+ALIASES
+  $ vp fft mi
+
+EXAMPLES
+  $ vp fft mi input.mp4
+
+  $ vp fft mi input.mp4 --crf 20
+
+  $ vp fft mi input.mp4 -o mirror.mp4 -f
+
+  $ vp fft mi
+```
+
+## `vp fft mirror [VIDEO]`
+
+生成视频的左右镜像版本(hflip): 优先用 NVENC 硬件编码, 音频不重编码; webm 源默认输出 .mirrored.mkv
+
+```
+USAGE
+  $ vp fft mirror [VIDEO] [--json] [--crf <value>] [-f] [-o <value>]
+
+ARGUMENTS
+  [VIDEO]  源视频文件(省略则扫描当前目录交互选择)
+
+FLAGS
+  -f, --force           输出文件已存在时直接覆盖, 不再询问
+  -o, --output=<value>  输出文件路径(默认在源文件旁生成带 .mirrored 后缀的新文件, webm 源改为 .mirrored.mkv)
+      --crf=<value>     视频质量 CRF(0-51, 越小越清晰; 默认随编码策略, 通常为 23)
+
+GLOBAL FLAGS
+  --json  Format output as json.
+
+DESCRIPTION
+  生成视频的左右镜像版本(hflip): 优先用 NVENC 硬件编码, 音频不重编码; webm 源默认输出 .mirrored.mkv
+
+ALIASES
+  $ vp fft mi
+
+EXAMPLES
+  $ vp fft mirror input.mp4
+
+  $ vp fft mirror input.mp4 --crf 20
+
+  $ vp fft mirror input.mp4 -o mirror.mp4 -f
+
+  $ vp fft mirror
+```
+
+_See code: [src/commands/fft/mirror.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/fft/mirror.ts)_
 
 ## `vp fft pb [MEDIA]`
 

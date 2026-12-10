@@ -208,6 +208,7 @@ npm run lint        # eslint
 * [`vp fft`](docs/fft.md) - 基于 ffmpeg 的音视频处理（如从视频无损抽取音频）
 * [`vp help`](docs/help.md) - 显示帮助信息
 * [`vp mpv`](docs/mpv.md) - 交互式选择视频/vtt 字幕/音频后调用 mpv 播放: 字幕作为外挂字幕, 音频作为外部音轨替换视频原声
+* [`vp tk`](docs/tk.md) - 下载 TikTok 视频评论（通过 TikHub 接口）
 * [`vp version`](docs/version.md) - 显示版本信息
 * [`vp vtt`](docs/vtt.md) - 处理 VTT 字幕（单行压缩、按分段重新打时间戳等）
 * [`vp wechat`](docs/wechat.md) - 下载微信公众号文章为本地文档

@@ -394,8 +394,8 @@ _See code: [src/commands/bup/streamers.ts](https://github.com/lipanpan-hub/vptoo
 ```
 USAGE
   $ vp bup up [FILES...] [--json] [--title <value>] [--desc <value>] [--tag <value>] [--tid <value>]
-    [--copyright <value>] [--source <value>] [--cover <value>] [--line <value>] [--limit <value>]
-    [--submit app|web|b-cut-android] [--dynamic <value>] [--dtime <value>] [-f <value>]
+    [--copyright <value>] [--source <value>] [--cover <value>] [--line <value>] [--limit <value>] [--submit
+    app|web|b-cut-android] [--dynamic <value>] [--dtime <value>] [-f <value>]
 
 ARGUMENTS
   [FILES...]  视频文件路径(可传多个实现多P投稿; 全部省略则交互选择)
@@ -443,8 +443,8 @@ EXAMPLES
 ```
 USAGE
   $ vp bup upload [FILES...] [--json] [--title <value>] [--desc <value>] [--tag <value>] [--tid <value>]
-    [--copyright <value>] [--source <value>] [--cover <value>] [--line <value>] [--limit <value>]
-    [--submit app|web|b-cut-android] [--dynamic <value>] [--dtime <value>] [-f <value>]
+    [--copyright <value>] [--source <value>] [--cover <value>] [--line <value>] [--limit <value>] [--submit
+    app|web|b-cut-android] [--dynamic <value>] [--dtime <value>] [-f <value>]
 
 ARGUMENTS
   [FILES...]  视频文件路径(可传多个实现多P投稿; 全部省略则交互选择)

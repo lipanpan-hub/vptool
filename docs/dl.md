@@ -4,8 +4,14 @@
 下载视频并管理本地依赖环境（基于 yt-dlp 与 ffmpeg）
 
 * [`vp dl URL`](#vp-dl-url)
+* [`vp dl best URL`](#vp-dl-best-url)
+* [`vp dl bestvideo URL`](#vp-dl-bestvideo-url)
+* [`vp dl bv URL`](#vp-dl-bv-url)
 * [`vp dl cd [DIR]`](#vp-dl-cd-dir)
 * [`vp dl check`](#vp-dl-check)
+* [`vp dl cm URL`](#vp-dl-cm-url)
+* [`vp dl comment URL`](#vp-dl-comment-url)
+* [`vp dl comments URL`](#vp-dl-comments-url)
 * [`vp dl list`](#vp-dl-list)
 * [`vp dl open`](#vp-dl-open)
 * [`vp dl sub URL`](#vp-dl-sub-url)
@@ -26,7 +32,8 @@ ARGUMENTS
 
 FLAGS
   -b, --best                直接下载最优视频+最优音频并合并（跳过交互式选择，需要 ffmpeg；YouTube
-                            视频自动附带英文字幕（优先 en-orig，缺失回退 en）与 zh-Hans 简体中文字幕；B 站视频自动附带 ai-zh AI 中文字幕；YouTube 视频自动附带下载视频简介与封面）
+                            视频自动附带英文字幕（优先 en-orig，缺失回退 en）与 zh-Hans 简体中文字幕；B 站视频自动附带
+                            ai-zh AI 中文字幕（srt 会自动转换为单 cue vtt）；YouTube 视频自动附带下载视频简介与封面）
   -c, --use-cookies         从 Firefox 浏览器获取 cookies
   -f, --format-id=<value>   指定格式ID（跳过交互式选择）
   -k, --keep-audio          在下载视频的同时额外抽取一份 mp3 音频文件（用于语音识别等，需要 ffmpeg）
@@ -52,6 +59,128 @@ EXAMPLES
 ```
 
 _See code: [src/commands/dl/index.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/dl/index.ts)_
+
+## `vp dl best URL`
+
+直接下载最优视频+最优音频并合并（等同于 vp dl video --best；默认不附带 zh-Hans 简体中文机翻字幕，需 --zh-hans 开启；需要 ffmpeg；YouTube 视频自动附带英文字幕（优先 en-orig，缺失回退 en）；B 站视频自动附带 ai-zh AI 中文字幕；YouTube 视频自动附带下载视频简介与封面）
+
+```
+USAGE
+  $ vp dl best URL [--json] [-k] [--output-dir <value>] [-o <value>] [-c] [--zh-hans]
+
+ARGUMENTS
+  URL  视频链接
+
+FLAGS
+  -c, --use-cookies         从 Firefox 浏览器获取 cookies
+  -k, --keep-audio          在下载视频的同时额外抽取一份 mp3 音频文件（用于语音识别等，需要 ffmpeg）
+  -o, --output=<value>      输出基目录（在其下追加交互选择的 prefix，默认为配置文件中的 documentsDir）
+      --output-dir=<value>  最终输出目录（指定后跳过交互式 prefix 选择，--json 模式必须使用此项）
+      --zh-hans             附带下载 zh-Hans 简体中文字幕（YouTube 机翻字幕，默认不下载）
+
+GLOBAL FLAGS
+  --json  Format output as json.
+
+DESCRIPTION
+  直接下载最优视频+最优音频并合并（等同于 vp dl video --best；默认不附带 zh-Hans 简体中文机翻字幕，需 --zh-hans
+  开启；需要 ffmpeg；YouTube 视频自动附带英文字幕（优先 en-orig，缺失回退 en）；B 站视频自动附带 ai-zh AI
+  中文字幕；YouTube 视频自动附带下载视频简介与封面）
+
+ALIASES
+  $ vp dl bv
+  $ vp dl best
+
+EXAMPLES
+  $ vp dl best https://www.youtube.com/watch?v=dQw4w9WgXcQ
+
+  $ vp dl best https://www.bilibili.com/video/BV1xx411c7mu -o ~/Downloads
+
+  $ vp dl best https://www.youtube.com/watch?v=dQw4w9WgXcQ --output-dir ~/Downloads/video
+
+  $ vp dl best https://www.youtube.com/watch?v=dQw4w9WgXcQ --zh-hans
+```
+
+## `vp dl bestvideo URL`
+
+直接下载最优视频+最优音频并合并（等同于 vp dl video --best；默认不附带 zh-Hans 简体中文机翻字幕，需 --zh-hans 开启；需要 ffmpeg；YouTube 视频自动附带英文字幕（优先 en-orig，缺失回退 en）；B 站视频自动附带 ai-zh AI 中文字幕；YouTube 视频自动附带下载视频简介与封面）
+
+```
+USAGE
+  $ vp dl bestvideo URL [--json] [-k] [--output-dir <value>] [-o <value>] [-c] [--zh-hans]
+
+ARGUMENTS
+  URL  视频链接
+
+FLAGS
+  -c, --use-cookies         从 Firefox 浏览器获取 cookies
+  -k, --keep-audio          在下载视频的同时额外抽取一份 mp3 音频文件（用于语音识别等，需要 ffmpeg）
+  -o, --output=<value>      输出基目录（在其下追加交互选择的 prefix，默认为配置文件中的 documentsDir）
+      --output-dir=<value>  最终输出目录（指定后跳过交互式 prefix 选择，--json 模式必须使用此项）
+      --zh-hans             附带下载 zh-Hans 简体中文字幕（YouTube 机翻字幕，默认不下载）
+
+GLOBAL FLAGS
+  --json  Format output as json.
+
+DESCRIPTION
+  直接下载最优视频+最优音频并合并（等同于 vp dl video --best；默认不附带 zh-Hans 简体中文机翻字幕，需 --zh-hans
+  开启；需要 ffmpeg；YouTube 视频自动附带英文字幕（优先 en-orig，缺失回退 en）；B 站视频自动附带 ai-zh AI
+  中文字幕；YouTube 视频自动附带下载视频简介与封面）
+
+ALIASES
+  $ vp dl bv
+  $ vp dl best
+
+EXAMPLES
+  $ vp dl bestvideo https://www.youtube.com/watch?v=dQw4w9WgXcQ
+
+  $ vp dl bestvideo https://www.bilibili.com/video/BV1xx411c7mu -o ~/Downloads
+
+  $ vp dl bestvideo https://www.youtube.com/watch?v=dQw4w9WgXcQ --output-dir ~/Downloads/video
+
+  $ vp dl bestvideo https://www.youtube.com/watch?v=dQw4w9WgXcQ --zh-hans
+```
+
+_See code: [src/commands/dl/bestvideo.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/dl/bestvideo.ts)_
+
+## `vp dl bv URL`
+
+直接下载最优视频+最优音频并合并（等同于 vp dl video --best；默认不附带 zh-Hans 简体中文机翻字幕，需 --zh-hans 开启；需要 ffmpeg；YouTube 视频自动附带英文字幕（优先 en-orig，缺失回退 en）；B 站视频自动附带 ai-zh AI 中文字幕；YouTube 视频自动附带下载视频简介与封面）
+
+```
+USAGE
+  $ vp dl bv URL [--json] [-k] [--output-dir <value>] [-o <value>] [-c] [--zh-hans]
+
+ARGUMENTS
+  URL  视频链接
+
+FLAGS
+  -c, --use-cookies         从 Firefox 浏览器获取 cookies
+  -k, --keep-audio          在下载视频的同时额外抽取一份 mp3 音频文件（用于语音识别等，需要 ffmpeg）
+  -o, --output=<value>      输出基目录（在其下追加交互选择的 prefix，默认为配置文件中的 documentsDir）
+      --output-dir=<value>  最终输出目录（指定后跳过交互式 prefix 选择，--json 模式必须使用此项）
+      --zh-hans             附带下载 zh-Hans 简体中文字幕（YouTube 机翻字幕，默认不下载）
+
+GLOBAL FLAGS
+  --json  Format output as json.
+
+DESCRIPTION
+  直接下载最优视频+最优音频并合并（等同于 vp dl video --best；默认不附带 zh-Hans 简体中文机翻字幕，需 --zh-hans
+  开启；需要 ffmpeg；YouTube 视频自动附带英文字幕（优先 en-orig，缺失回退 en）；B 站视频自动附带 ai-zh AI
+  中文字幕；YouTube 视频自动附带下载视频简介与封面）
+
+ALIASES
+  $ vp dl bv
+  $ vp dl best
+
+EXAMPLES
+  $ vp dl bv https://www.youtube.com/watch?v=dQw4w9WgXcQ
+
+  $ vp dl bv https://www.bilibili.com/video/BV1xx411c7mu -o ~/Downloads
+
+  $ vp dl bv https://www.youtube.com/watch?v=dQw4w9WgXcQ --output-dir ~/Downloads/video
+
+  $ vp dl bv https://www.youtube.com/watch?v=dQw4w9WgXcQ --zh-hans
+```
 
 ## `vp dl cd [DIR]`
 
@@ -102,6 +231,125 @@ EXAMPLES
 ```
 
 _See code: [src/commands/dl/check.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/dl/check.ts)_
+
+## `vp dl cm URL`
+
+下载视频评论（保存为 JSON，YouTube 与 B 站由 yt-dlp 抓取评论）
+
+```
+USAGE
+  $ vp dl cm URL [--json] [-n <value>] [-s top|new] [--output-dir <value>] [-o <value>] [-c]
+
+ARGUMENTS
+  URL  视频链接
+
+FLAGS
+  -c, --[no-]use-cookies      从 Firefox 浏览器获取 cookies（--no-use-cookies 跳过）
+  -n, --max-comments=<value>  [default: 1000] 最多保留的评论条数（0 表示不限制；YouTube 在抓取阶段限制，B 站抓取后截断）
+  -o, --output=<value>        输出基目录（在其下追加交互选择的 prefix，默认为配置文件中的 documentsDir）
+  -s, --sort=<option>         [default: top] 评论排序: top（热门）/ new（最新）；仅 YouTube 生效，B 站排序由 yt-dlp 固定
+                              <options: top|new>
+      --output-dir=<value>    最终输出目录（指定后跳过交互式 prefix 选择，--json 模式必须使用此项）
+
+GLOBAL FLAGS
+  --json  Format output as json.
+
+DESCRIPTION
+  下载视频评论（保存为 JSON，YouTube 与 B 站由 yt-dlp 抓取评论）
+
+ALIASES
+  $ vp dl cm
+  $ vp dl comment
+
+EXAMPLES
+  $ vp dl cm https://www.youtube.com/watch?v=dQw4w9WgXcQ
+
+  $ vp dl cm https://www.youtube.com/watch?v=dQw4w9WgXcQ --max-comments 0
+
+  $ vp dl cm https://www.youtube.com/watch?v=dQw4w9WgXcQ --sort new -o ~/Downloads
+
+  $ vp dl cm https://www.bilibili.com/video/BV1xx411c7mu
+```
+
+## `vp dl comment URL`
+
+下载视频评论（保存为 JSON，YouTube 与 B 站由 yt-dlp 抓取评论）
+
+```
+USAGE
+  $ vp dl comment URL [--json] [-n <value>] [-s top|new] [--output-dir <value>] [-o <value>] [-c]
+
+ARGUMENTS
+  URL  视频链接
+
+FLAGS
+  -c, --[no-]use-cookies      从 Firefox 浏览器获取 cookies（--no-use-cookies 跳过）
+  -n, --max-comments=<value>  [default: 1000] 最多保留的评论条数（0 表示不限制；YouTube 在抓取阶段限制，B 站抓取后截断）
+  -o, --output=<value>        输出基目录（在其下追加交互选择的 prefix，默认为配置文件中的 documentsDir）
+  -s, --sort=<option>         [default: top] 评论排序: top（热门）/ new（最新）；仅 YouTube 生效，B 站排序由 yt-dlp 固定
+                              <options: top|new>
+      --output-dir=<value>    最终输出目录（指定后跳过交互式 prefix 选择，--json 模式必须使用此项）
+
+GLOBAL FLAGS
+  --json  Format output as json.
+
+DESCRIPTION
+  下载视频评论（保存为 JSON，YouTube 与 B 站由 yt-dlp 抓取评论）
+
+ALIASES
+  $ vp dl cm
+  $ vp dl comment
+
+EXAMPLES
+  $ vp dl comment https://www.youtube.com/watch?v=dQw4w9WgXcQ
+
+  $ vp dl comment https://www.youtube.com/watch?v=dQw4w9WgXcQ --max-comments 0
+
+  $ vp dl comment https://www.youtube.com/watch?v=dQw4w9WgXcQ --sort new -o ~/Downloads
+
+  $ vp dl comment https://www.bilibili.com/video/BV1xx411c7mu
+```
+
+## `vp dl comments URL`
+
+下载视频评论（保存为 JSON，YouTube 与 B 站由 yt-dlp 抓取评论）
+
+```
+USAGE
+  $ vp dl comments URL [--json] [-n <value>] [-s top|new] [--output-dir <value>] [-o <value>] [-c]
+
+ARGUMENTS
+  URL  视频链接
+
+FLAGS
+  -c, --[no-]use-cookies      从 Firefox 浏览器获取 cookies（--no-use-cookies 跳过）
+  -n, --max-comments=<value>  [default: 1000] 最多保留的评论条数（0 表示不限制；YouTube 在抓取阶段限制，B 站抓取后截断）
+  -o, --output=<value>        输出基目录（在其下追加交互选择的 prefix，默认为配置文件中的 documentsDir）
+  -s, --sort=<option>         [default: top] 评论排序: top（热门）/ new（最新）；仅 YouTube 生效，B 站排序由 yt-dlp 固定
+                              <options: top|new>
+      --output-dir=<value>    最终输出目录（指定后跳过交互式 prefix 选择，--json 模式必须使用此项）
+
+GLOBAL FLAGS
+  --json  Format output as json.
+
+DESCRIPTION
+  下载视频评论（保存为 JSON，YouTube 与 B 站由 yt-dlp 抓取评论）
+
+ALIASES
+  $ vp dl cm
+  $ vp dl comment
+
+EXAMPLES
+  $ vp dl comments https://www.youtube.com/watch?v=dQw4w9WgXcQ
+
+  $ vp dl comments https://www.youtube.com/watch?v=dQw4w9WgXcQ --max-comments 0
+
+  $ vp dl comments https://www.youtube.com/watch?v=dQw4w9WgXcQ --sort new -o ~/Downloads
+
+  $ vp dl comments https://www.bilibili.com/video/BV1xx411c7mu
+```
+
+_See code: [src/commands/dl/comments.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/dl/comments.ts)_
 
 ## `vp dl list`
 
@@ -214,7 +462,8 @@ ARGUMENTS
 
 FLAGS
   -b, --best                直接下载最优视频+最优音频并合并（跳过交互式选择，需要 ffmpeg；YouTube
-                            视频自动附带英文字幕（优先 en-orig，缺失回退 en）与 zh-Hans 简体中文字幕；B 站视频自动附带 ai-zh AI 中文字幕；YouTube 视频自动附带下载视频简介与封面）
+                            视频自动附带英文字幕（优先 en-orig，缺失回退 en）与 zh-Hans 简体中文字幕；B 站视频自动附带
+                            ai-zh AI 中文字幕（srt 会自动转换为单 cue vtt）；YouTube 视频自动附带下载视频简介与封面）
   -c, --use-cookies         从 Firefox 浏览器获取 cookies
   -f, --format-id=<value>   指定格式ID（跳过交互式选择）
   -k, --keep-audio          在下载视频的同时额外抽取一份 mp3 音频文件（用于语音识别等，需要 ffmpeg）
