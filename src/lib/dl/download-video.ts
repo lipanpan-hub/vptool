@@ -35,7 +35,7 @@ function buildProgressLine(progress: {eta_str?: string; percentage_str?: string;
   return parts.join(' | ')
 }
 
-// 在简介文件首行插入"频道名|视频URL"(便于后期按分隔符解析溯源, 重复下载时首行始终只保留一行, 不累积)
+// 在简介文件首行插入"频道名|视频URL"(便于后期按分隔符解析溯源, 重复下载时首行始终只保留一行, 不累积; 频道名内的 | 写入前已替换为 -)
 async function prependUrlToDescription(videoPath: string, videoUrl: string, channelName: string | undefined, logger?: {log: (message: string) => void}): Promise<void> {
   const videoName = basename(videoPath, extname(videoPath))
   const descriptionPath = join(dirname(videoPath), `${videoName}.description`)
@@ -47,8 +47,9 @@ async function prependUrlToDescription(videoPath: string, videoUrl: string, chan
     if (contentLines[0]?.includes(videoUrl)) {
       contentLines.shift()
     }
-    // 频道名缺失时首行退化为纯 URL
-    const sourceLine = channelName ? `${channelName}|${videoUrl}` : videoUrl
+    // 频道名中的 | 会与分隔符冲突, 替换为 - ; 频道名缺失时首行退化为纯 URL
+    const normalizedChannelName = channelName?.replaceAll('|', '-')
+    const sourceLine = normalizedChannelName ? `${normalizedChannelName}|${videoUrl}` : videoUrl
     await writeFile(descriptionPath, `${sourceLine}\n${contentLines.join('\n')}`, 'utf8')
     logger?.log('✓ 简介文件首行已写入视频链接')
   } catch {

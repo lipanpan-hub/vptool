@@ -394,7 +394,7 @@ _See code: [src/commands/bup/streamers.ts](https://github.com/lipanpan-hub/vptoo
 ```
 USAGE
   $ vp bup up [FILES...] [--json] [--title <value>] [--desc <value>] [--tag <value>] [--tid <value>]
-    [--tidV2 <value>] [--copyright <value>] [--source <value>] [--cover <value>] [--line <value>] [--limit <value>]
+    [--copyright <value>] [--source <value>] [--cover <value>] [--line <value>] [--limit <value>]
     [--submit app|web|b-cut-android] [--dynamic <value>] [--dtime <value>] [-f <value>]
 
 ARGUMENTS
@@ -415,7 +415,6 @@ FLAGS
                            <options: app|web|b-cut-android>
       --tag=<value>        视频标签, 逗号分隔多个
       --tid=<value>        投稿分区 id(未传时交互选择, 交互默认 171)
-      --tidV2=<value>      新版投稿分区 id tid_v2(未传时交互选择, 可选跳过; 不设置时不提交该字段)
       --title=<value>      视频标题(缺省由 biliup 按文件名处理)
 
 GLOBAL FLAGS
@@ -428,7 +427,7 @@ ALIASES
   $ vp bup up
 
 EXAMPLES
-  $ vp bup up video.mp4 --title 标题 --tag 标签1,标签2 --tid 171 --tid-v2 1020
+  $ vp bup up video.mp4 --title 标题 --tag 标签1,标签2 --tid 171
 
   $ vp bup up part1.mp4 part2.mp4 --title 多P标题
 
@@ -444,7 +443,7 @@ EXAMPLES
 ```
 USAGE
   $ vp bup upload [FILES...] [--json] [--title <value>] [--desc <value>] [--tag <value>] [--tid <value>]
-    [--tidV2 <value>] [--copyright <value>] [--source <value>] [--cover <value>] [--line <value>] [--limit <value>]
+    [--copyright <value>] [--source <value>] [--cover <value>] [--line <value>] [--limit <value>]
     [--submit app|web|b-cut-android] [--dynamic <value>] [--dtime <value>] [-f <value>]
 
 ARGUMENTS
@@ -465,7 +464,6 @@ FLAGS
                            <options: app|web|b-cut-android>
       --tag=<value>        视频标签, 逗号分隔多个
       --tid=<value>        投稿分区 id(未传时交互选择, 交互默认 171)
-      --tidV2=<value>      新版投稿分区 id tid_v2(未传时交互选择, 可选跳过; 不设置时不提交该字段)
       --title=<value>      视频标题(缺省由 biliup 按文件名处理)
 
 GLOBAL FLAGS
@@ -478,7 +476,7 @@ ALIASES
   $ vp bup up
 
 EXAMPLES
-  $ vp bup upload video.mp4 --title 标题 --tag 标签1,标签2 --tid 171 --tid-v2 1020
+  $ vp bup upload video.mp4 --title 标题 --tag 标签1,标签2 --tid 171
 
   $ vp bup upload part1.mp4 part2.mp4 --title 多P标题
 
