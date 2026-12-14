@@ -41,7 +41,8 @@ export class VideoCommentsDownloader {
     // 等同命令: yt-dlp --dump-single-json --skip-download --write-comments \
     //   --extractor-args "youtube:max_comments=<n>;comment_sort=<top|new>" \
     //   -o "<outputDir>/<域名>/<频道名>/<标题前35字符>/<标题前120字符>.comments.json" --print-to-file filename <临时文件> \
-    //   --replace-in-metadata title,channel,uploader "<零宽字符正则>" "" [--cookies-from-browser firefox] -- <url>
+    //   --replace-in-metadata title,channel,uploader "<零宽字符正则>" "" [--sleep-requests 1(仅 YouTube)] \
+    //   [--cookies-from-browser firefox] -- <url>
     try {
       const result = await ytDlp.execAsync(url, {
         dumpSingleJson: true,
@@ -52,6 +53,7 @@ export class VideoCommentsDownloader {
           '-o', buildOutputTemplate(outputDir, 'comments.json'),
           '--print-to-file', 'filename', filenameTempPath,
           ...ZERO_WIDTH_REPLACE_ARGS,
+          ...buildThrottleArgs(url),
         ],
         ...(options.useCookies ? {cookiesFromBrowser: 'firefox'} : {}),
       })
@@ -111,6 +113,15 @@ function limitComments(
 
   logger?.log(`⚠ B 站评论抓取阶段无数量上限, 已按 --max-comments 截断为 ${maxComments} 条 (共抓取 ${comments.length} 条)`)
   return comments.slice(0, maxComments)
+}
+
+// YouTube 评论翻页与拉取回复线程时请求过密会被限流, 表现为中途 HTTP 403 且 yt-dlp 放弃整个抓取
+// 实测同一视频: 间隔 0.2 秒必 403, 0.5 秒与 1 秒各成功 2 次, 这里取 1 秒留余量
+const YOUTUBE_COMMENT_REQUEST_INTERVAL_SECONDS = 1
+
+function buildThrottleArgs(url: string): string[] {
+  const isYoutubeUrl = /(^|\.)(youtube\.com|youtu\.be)$/i.test(new URL(url).hostname)
+  return isYoutubeUrl ? ['--sleep-requests', String(YOUTUBE_COMMENT_REQUEST_INTERVAL_SECONDS)] : []
 }
 
 // max_comments 不传时 yt-dlp 默认抓取全部评论, 因此 0 显式映射为 all

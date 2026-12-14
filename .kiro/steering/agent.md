@@ -80,3 +80,9 @@
 - 需要拿到成品路径时用 `--print-to-file filename <临时文件>` 配合 `-o` 模板读回; `--dump-single-json` 的 JSON 里没有 `filename`/`_filename`。模板和零宽字符参数统一放在 `src/lib/dl/output-template.ts`。
 - ytdlp-nodejs 的 `extractorArgs: {youtube: [a, b]}` 用空格拼接数组元素(`youtube:a b`), yt-dlp 要求分号, 所以必须合并成单个元素 `['a;b']`。否则 `max_comments` 失效, 会无限抓取评论(表现为进程挂住, stderr 出现 "comments looping")。
 - `ytdlp.execAsync` 超时后 yt-dlp 子进程可能残留, 测试后要用 `Get-CimInstance Win32_Process -Filter "Name='yt-dlp.exe'"` 查看并清理, 清理前先确认不是用户自己的下载任务。
+
+## YouTube 评论抓取中途 HTTP 403 要加请求间隔
+
+- 现象: 视频能下载, `dl comments` 报 `Unable to download API page: HTTP Error 403`, 而 `-n 5` 能成功。原因是评论翻页和拉取回复线程的请求过密被限流, yt-dlp 遇到 403 会放弃整个抓取, 已抓到的评论也不保留。
+- 定位: 用 `yt-dlp -v --write-comments ...` 看最后一行 `Downloading comment API JSON ...` 停在哪里。注意 403 不代表抓满了 `max_comments`, 视频本身可能只有一百多条。
+- 对策: 对 YouTube 加 `--sleep-requests 1`(`buildThrottleArgs`)。同一视频实测 0.2 秒必失败, 0.5 秒与 1 秒各成功 2 次。不抓回复(`max_comments=N,all,0`)也能过, 但评论数会少一半以上。
