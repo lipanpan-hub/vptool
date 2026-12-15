@@ -40,4 +40,4 @@ EXAMPLES
   $ vp douyin fetch-one-video https://v.douyin.com/xxxxxxx/ --provider app-v3
 ```
 
-_See code: [src/commands/douyin/fetch-one-video.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/douyin/fetch-one-video.ts)_
+_See code: [src/commands/douyin/fetch-one-video.ts](https://github.com/lipanpan-hub/vptool/blob/v1.0.0/src/commands/douyin/fetch-one-video.ts)_

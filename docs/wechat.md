@@ -38,7 +38,7 @@ EXAMPLES
   $ vp wechat mp dl https://mp.weixin.qq.com/s/xxxxxxx --provider tikhub-h5
 ```
 
-_See code: [src/commands/wechat/mp/dl.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/wechat/mp/dl.ts)_
+_See code: [src/commands/wechat/mp/dl.ts](https://github.com/lipanpan-hub/vptool/blob/v1.0.0/src/commands/wechat/mp/dl.ts)_
 
 ## `vp wechat mp opendir`
 
@@ -63,4 +63,4 @@ EXAMPLES
   $ vp wechat mp opendir
 ```
 
-_See code: [src/commands/wechat/mp/opendir.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/wechat/mp/opendir.ts)_
+_See code: [src/commands/wechat/mp/opendir.ts](https://github.com/lipanpan-hub/vptool/blob/v1.0.0/src/commands/wechat/mp/opendir.ts)_

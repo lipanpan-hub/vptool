@@ -51,7 +51,7 @@ EXAMPLES
   $ vp auc asr
 ```
 
-_See code: [src/commands/auc/asr.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/auc/asr.ts)_
+_See code: [src/commands/auc/asr.ts](https://github.com/lipanpan-hub/vptool/blob/v1.0.0/src/commands/auc/asr.ts)_
 
 ## `vp auc cfset DIR`
 
@@ -74,7 +74,7 @@ EXAMPLES
   $ vp auc cfset E:/tools/audiocpp
 ```
 
-_See code: [src/commands/auc/cfset.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/auc/cfset.ts)_
+_See code: [src/commands/auc/cfset.ts](https://github.com/lipanpan-hub/vptool/blob/v1.0.0/src/commands/auc/cfset.ts)_
 
 ## `vp auc dub [VTT]`
 
@@ -113,7 +113,7 @@ EXAMPLES
   $ vp auc dub video.zh.vtt -r me.wav --outdir out
 ```
 
-_See code: [src/commands/auc/dub.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/auc/dub.ts)_
+_See code: [src/commands/auc/dub.ts](https://github.com/lipanpan-hub/vptool/blob/v1.0.0/src/commands/auc/dub.ts)_
 
 ## `vp auc load DIR`
 
@@ -146,7 +146,7 @@ EXAMPLES
   $ vp auc load E:/tools/audiocpp/models/AuK-Base-and-Flash-GGUF --package auk_qwen_q8_0 --set some.option=value
 ```
 
-_See code: [src/commands/auc/load.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/auc/load.ts)_
+_See code: [src/commands/auc/load.ts](https://github.com/lipanpan-hub/vptool/blob/v1.0.0/src/commands/auc/load.ts)_
 
 ## `vp auc models`
 
@@ -169,7 +169,7 @@ EXAMPLES
   $ vp auc models
 ```
 
-_See code: [src/commands/auc/models.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/auc/models.ts)_
+_See code: [src/commands/auc/models.ts](https://github.com/lipanpan-hub/vptool/blob/v1.0.0/src/commands/auc/models.ts)_
 
 ## `vp auc run`
 
@@ -237,7 +237,7 @@ EXAMPLES
   $ vp auc start --model Qwen3-ASR-1.7B-GGUF
 ```
 
-_See code: [src/commands/auc/start.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/auc/start.ts)_
+_See code: [src/commands/auc/start.ts](https://github.com/lipanpan-hub/vptool/blob/v1.0.0/src/commands/auc/start.ts)_
 
 ## `vp auc stop`
 
@@ -262,7 +262,7 @@ EXAMPLES
   $ vp auc stop --port 8081
 ```
 
-_See code: [src/commands/auc/stop.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/auc/stop.ts)_
+_See code: [src/commands/auc/stop.ts](https://github.com/lipanpan-hub/vptool/blob/v1.0.0/src/commands/auc/stop.ts)_
 
 ## `vp auc sub [FILE]`
 
@@ -305,7 +305,7 @@ EXAMPLES
   $ vp auc sub
 ```
 
-_See code: [src/commands/auc/sub.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/auc/sub.ts)_
+_See code: [src/commands/auc/sub.ts](https://github.com/lipanpan-hub/vptool/blob/v1.0.0/src/commands/auc/sub.ts)_
 
 ## `vp auc tts TEXT`
 
@@ -339,7 +339,7 @@ EXAMPLES
   $ vp auc tts "你好, 世界" --voice demo_1_man --out hello.wav
 ```
 
-_See code: [src/commands/auc/tts.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/auc/tts.ts)_
+_See code: [src/commands/auc/tts.ts](https://github.com/lipanpan-hub/vptool/blob/v1.0.0/src/commands/auc/tts.ts)_
 
 ## `vp auc unload MODELID`
 
@@ -365,7 +365,7 @@ EXAMPLES
   $ vp auc unload qwen3_asr
 ```
 
-_See code: [src/commands/auc/unload.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/auc/unload.ts)_
+_See code: [src/commands/auc/unload.ts](https://github.com/lipanpan-hub/vptool/blob/v1.0.0/src/commands/auc/unload.ts)_
 
 ## `vp auc use [DIR]`
 
@@ -397,7 +397,7 @@ EXAMPLES
   $ vp auc use Qwen3-ASR-1.7B-GGUF
 ```
 
-_See code: [src/commands/auc/use.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/auc/use.ts)_
+_See code: [src/commands/auc/use.ts](https://github.com/lipanpan-hub/vptool/blob/v1.0.0/src/commands/auc/use.ts)_
 
 ## `vp auc voices`
 
@@ -421,4 +421,4 @@ EXAMPLES
   $ vp auc voices
 ```
 
-_See code: [src/commands/auc/voices.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/auc/voices.ts)_
+_See code: [src/commands/auc/voices.ts](https://github.com/lipanpan-hub/vptool/blob/v1.0.0/src/commands/auc/voices.ts)_

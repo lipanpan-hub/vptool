@@ -98,7 +98,7 @@ EXAMPLES
   $ vp fft add-audio
 ```
 
-_See code: [src/commands/fft/add-audio.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/fft/add-audio.ts)_
+_See code: [src/commands/fft/add-audio.ts](https://github.com/lipanpan-hub/vptool/blob/v1.0.0/src/commands/fft/add-audio.ts)_
 
 ## `vp fft bs [VIDEO] [SUBTITLE]`
 
@@ -188,7 +188,7 @@ EXAMPLES
   $ vp fft burn-subtitle
 ```
 
-_See code: [src/commands/fft/burn-subtitle.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/fft/burn-subtitle.ts)_
+_See code: [src/commands/fft/burn-subtitle.ts](https://github.com/lipanpan-hub/vptool/blob/v1.0.0/src/commands/fft/burn-subtitle.ts)_
 
 ## `vp fft change-speed [AUDIO] [SPEED]`
 
@@ -227,7 +227,7 @@ EXAMPLES
   $ vp fft change-speed
 ```
 
-_See code: [src/commands/fft/change-speed.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/fft/change-speed.ts)_
+_See code: [src/commands/fft/change-speed.ts](https://github.com/lipanpan-hub/vptool/blob/v1.0.0/src/commands/fft/change-speed.ts)_
 
 ## `vp fft cs [AUDIO] [SPEED]`
 
@@ -318,7 +318,7 @@ EXAMPLES
   $ vp fft extract-audio
 ```
 
-_See code: [src/commands/fft/extract-audio.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/fft/extract-audio.ts)_
+_See code: [src/commands/fft/extract-audio.ts](https://github.com/lipanpan-hub/vptool/blob/v1.0.0/src/commands/fft/extract-audio.ts)_
 
 ## `vp fft mi [VIDEO]`
 
@@ -390,7 +390,7 @@ EXAMPLES
   $ vp fft mirror
 ```
 
-_See code: [src/commands/fft/mirror.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/fft/mirror.ts)_
+_See code: [src/commands/fft/mirror.ts](https://github.com/lipanpan-hub/vptool/blob/v1.0.0/src/commands/fft/mirror.ts)_
 
 ## `vp fft pb [MEDIA]`
 
@@ -444,7 +444,7 @@ EXAMPLES
   $ vp fft probe
 ```
 
-_See code: [src/commands/fft/probe.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/fft/probe.ts)_
+_See code: [src/commands/fft/probe.ts](https://github.com/lipanpan-hub/vptool/blob/v1.0.0/src/commands/fft/probe.ts)_
 
 ## `vp fft ra [AUDIO]`
 
@@ -498,7 +498,7 @@ EXAMPLES
   $ vp fft reencode-audio
 ```
 
-_See code: [src/commands/fft/reencode-audio.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/fft/reencode-audio.ts)_
+_See code: [src/commands/fft/reencode-audio.ts](https://github.com/lipanpan-hub/vptool/blob/v1.0.0/src/commands/fft/reencode-audio.ts)_
 
 ## `vp fft trim-silence [AUDIO]`
 
@@ -533,7 +533,7 @@ EXAMPLES
   $ vp fft trim-silence
 ```
 
-_See code: [src/commands/fft/trim-silence.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/fft/trim-silence.ts)_
+_See code: [src/commands/fft/trim-silence.ts](https://github.com/lipanpan-hub/vptool/blob/v1.0.0/src/commands/fft/trim-silence.ts)_
 
 ## `vp fft ts [AUDIO]`
 
@@ -600,7 +600,7 @@ EXAMPLES
   $ vp fft video-split-copy
 ```
 
-_See code: [src/commands/fft/video-split-copy.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/fft/video-split-copy.ts)_
+_See code: [src/commands/fft/video-split-copy.ts](https://github.com/lipanpan-hub/vptool/blob/v1.0.0/src/commands/fft/video-split-copy.ts)_
 
 ## `vp fft vsc [VIDEO]`
 

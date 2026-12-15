@@ -58,7 +58,7 @@ EXAMPLES
   $ vp dl https://www.youtube.com/watch?v=dQw4w9WgXcQ --best --keep-audio
 ```
 
-_See code: [src/commands/dl/index.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/dl/index.ts)_
+_See code: [src/commands/dl/index.ts](https://github.com/lipanpan-hub/vptool/blob/v1.0.0/src/commands/dl/index.ts)_
 
 ## `vp dl best URL`
 
@@ -140,7 +140,7 @@ EXAMPLES
   $ vp dl bestvideo https://www.youtube.com/watch?v=dQw4w9WgXcQ --zh-hans
 ```
 
-_See code: [src/commands/dl/bestvideo.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/dl/bestvideo.ts)_
+_See code: [src/commands/dl/bestvideo.ts](https://github.com/lipanpan-hub/vptool/blob/v1.0.0/src/commands/dl/bestvideo.ts)_
 
 ## `vp dl bv URL`
 
@@ -205,7 +205,7 @@ EXAMPLES
   $ vp dl cd mydir
 ```
 
-_See code: [src/commands/dl/cd.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/dl/cd.ts)_
+_See code: [src/commands/dl/cd.ts](https://github.com/lipanpan-hub/vptool/blob/v1.0.0/src/commands/dl/cd.ts)_
 
 ## `vp dl check`
 
@@ -230,7 +230,7 @@ EXAMPLES
   $ vp dl check --update
 ```
 
-_See code: [src/commands/dl/check.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/dl/check.ts)_
+_See code: [src/commands/dl/check.ts](https://github.com/lipanpan-hub/vptool/blob/v1.0.0/src/commands/dl/check.ts)_
 
 ## `vp dl cm URL`
 
@@ -349,7 +349,7 @@ EXAMPLES
   $ vp dl comments https://www.bilibili.com/video/BV1xx411c7mu
 ```
 
-_See code: [src/commands/dl/comments.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/dl/comments.ts)_
+_See code: [src/commands/dl/comments.ts](https://github.com/lipanpan-hub/vptool/blob/v1.0.0/src/commands/dl/comments.ts)_
 
 ## `vp dl list`
 
@@ -374,7 +374,7 @@ EXAMPLES
   $ vp dl list --path
 ```
 
-_See code: [src/commands/dl/list.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/dl/list.ts)_
+_See code: [src/commands/dl/list.ts](https://github.com/lipanpan-hub/vptool/blob/v1.0.0/src/commands/dl/list.ts)_
 
 ## `vp dl open`
 
@@ -394,7 +394,7 @@ EXAMPLES
   $ vp dl open
 ```
 
-_See code: [src/commands/dl/open.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/dl/open.ts)_
+_See code: [src/commands/dl/open.ts](https://github.com/lipanpan-hub/vptool/blob/v1.0.0/src/commands/dl/open.ts)_
 
 ## `vp dl sub URL`
 
@@ -427,7 +427,7 @@ EXAMPLES
   $ vp dl sub https://www.youtube.com/watch?v=dQw4w9WgXcQ -l en --no-auto
 ```
 
-_See code: [src/commands/dl/sub.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/dl/sub.ts)_
+_See code: [src/commands/dl/sub.ts](https://github.com/lipanpan-hub/vptool/blob/v1.0.0/src/commands/dl/sub.ts)_
 
 ## `vp dl updatebin`
 
@@ -447,7 +447,7 @@ EXAMPLES
   $ vp dl updatebin
 ```
 
-_See code: [src/commands/dl/updatebin.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/dl/updatebin.ts)_
+_See code: [src/commands/dl/updatebin.ts](https://github.com/lipanpan-hub/vptool/blob/v1.0.0/src/commands/dl/updatebin.ts)_
 
 ## `vp dl video URL`
 
@@ -488,7 +488,7 @@ EXAMPLES
   $ vp dl video https://www.youtube.com/watch?v=dQw4w9WgXcQ --best --keep-audio
 ```
 
-_See code: [src/commands/dl/video.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/dl/video.ts)_
+_See code: [src/commands/dl/video.ts](https://github.com/lipanpan-hub/vptool/blob/v1.0.0/src/commands/dl/video.ts)_
 
 ## `vp dl vmeta URL`
 
@@ -518,4 +518,4 @@ EXAMPLES
   $ vp dl vmeta https://www.youtube.com/watch?v=dQw4w9WgXcQ --use-cookies
 ```
 
-_See code: [src/commands/dl/vmeta.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/dl/vmeta.ts)_
+_See code: [src/commands/dl/vmeta.ts](https://github.com/lipanpan-hub/vptool/blob/v1.0.0/src/commands/dl/vmeta.ts)_

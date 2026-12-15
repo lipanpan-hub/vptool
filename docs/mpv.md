@@ -28,4 +28,4 @@ EXAMPLES
   $ vp mpv --window-size 1920x1080
 ```
 
-_See code: [src/commands/mpv/index.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/mpv/index.ts)_
+_See code: [src/commands/mpv/index.ts](https://github.com/lipanpan-hub/vptool/blob/v1.0.0/src/commands/mpv/index.ts)_

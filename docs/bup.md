@@ -51,7 +51,7 @@ EXAMPLES
   $ vp bup add
 ```
 
-_See code: [src/commands/bup/add.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/bup/add.ts)_
+_See code: [src/commands/bup/add.ts](https://github.com/lipanpan-hub/vptool/blob/v1.0.0/src/commands/bup/add.ts)_
 
 ## `vp bup cfset [DIR]`
 
@@ -76,7 +76,7 @@ EXAMPLES
   $ vp bup cfset
 ```
 
-_See code: [src/commands/bup/cfset.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/bup/cfset.ts)_
+_See code: [src/commands/bup/cfset.ts](https://github.com/lipanpan-hub/vptool/blob/v1.0.0/src/commands/bup/cfset.ts)_
 
 ## `vp bup jobs`
 
@@ -102,7 +102,7 @@ EXAMPLES
   $ vp bup jobs --json
 ```
 
-_See code: [src/commands/bup/jobs.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/bup/jobs.ts)_
+_See code: [src/commands/bup/jobs.ts](https://github.com/lipanpan-hub/vptool/blob/v1.0.0/src/commands/bup/jobs.ts)_
 
 ## `vp bup pause [ID]`
 
@@ -131,7 +131,7 @@ EXAMPLES
   $ vp bup pause
 ```
 
-_See code: [src/commands/bup/pause.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/bup/pause.ts)_
+_See code: [src/commands/bup/pause.ts](https://github.com/lipanpan-hub/vptool/blob/v1.0.0/src/commands/bup/pause.ts)_
 
 ## `vp bup resume [ID]`
 
@@ -160,7 +160,7 @@ EXAMPLES
   $ vp bup resume
 ```
 
-_See code: [src/commands/bup/resume.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/bup/resume.ts)_
+_See code: [src/commands/bup/resume.ts](https://github.com/lipanpan-hub/vptool/blob/v1.0.0/src/commands/bup/resume.ts)_
 
 ## `vp bup rm [ID]`
 
@@ -189,7 +189,7 @@ EXAMPLES
   $ vp bup rm
 ```
 
-_See code: [src/commands/bup/rm.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/bup/rm.ts)_
+_See code: [src/commands/bup/rm.ts](https://github.com/lipanpan-hub/vptool/blob/v1.0.0/src/commands/bup/rm.ts)_
 
 ## `vp bup run`
 
@@ -247,7 +247,7 @@ EXAMPLES
   $ vp bup server --port 19160
 ```
 
-_See code: [src/commands/bup/server.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/bup/server.ts)_
+_See code: [src/commands/bup/server.ts](https://github.com/lipanpan-hub/vptool/blob/v1.0.0/src/commands/bup/server.ts)_
 
 ## `vp bup sessions`
 
@@ -277,7 +277,7 @@ EXAMPLES
   $ vp bup sessions --json
 ```
 
-_See code: [src/commands/bup/sessions.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/bup/sessions.ts)_
+_See code: [src/commands/bup/sessions.ts](https://github.com/lipanpan-hub/vptool/blob/v1.0.0/src/commands/bup/sessions.ts)_
 
 ## `vp bup stats`
 
@@ -303,7 +303,7 @@ EXAMPLES
   $ vp bup stats --json
 ```
 
-_See code: [src/commands/bup/stats.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/bup/stats.ts)_
+_See code: [src/commands/bup/stats.ts](https://github.com/lipanpan-hub/vptool/blob/v1.0.0/src/commands/bup/stats.ts)_
 
 ## `vp bup status`
 
@@ -331,7 +331,7 @@ EXAMPLES
   $ vp bup status --port 19160
 ```
 
-_See code: [src/commands/bup/status.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/bup/status.ts)_
+_See code: [src/commands/bup/status.ts](https://github.com/lipanpan-hub/vptool/blob/v1.0.0/src/commands/bup/status.ts)_
 
 ## `vp bup stop`
 
@@ -359,7 +359,7 @@ EXAMPLES
   $ vp bup stop --port 19160
 ```
 
-_See code: [src/commands/bup/stop.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/bup/stop.ts)_
+_See code: [src/commands/bup/stop.ts](https://github.com/lipanpan-hub/vptool/blob/v1.0.0/src/commands/bup/stop.ts)_
 
 ## `vp bup streamers`
 
@@ -385,7 +385,7 @@ EXAMPLES
   $ vp bup streamers --json
 ```
 
-_See code: [src/commands/bup/streamers.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/bup/streamers.ts)_
+_See code: [src/commands/bup/streamers.ts](https://github.com/lipanpan-hub/vptool/blob/v1.0.0/src/commands/bup/streamers.ts)_
 
 ## `vp bup up [FILES]`
 
@@ -485,7 +485,7 @@ EXAMPLES
   $ vp bup upload
 ```
 
-_See code: [src/commands/bup/upload.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/bup/upload.ts)_
+_See code: [src/commands/bup/upload.ts](https://github.com/lipanpan-hub/vptool/blob/v1.0.0/src/commands/bup/upload.ts)_
 
 ## `vp bup videos`
 
@@ -511,4 +511,4 @@ EXAMPLES
   $ vp bup videos --json
 ```
 
-_See code: [src/commands/bup/videos.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/bup/videos.ts)_
+_See code: [src/commands/bup/videos.ts](https://github.com/lipanpan-hub/vptool/blob/v1.0.0/src/commands/bup/videos.ts)_

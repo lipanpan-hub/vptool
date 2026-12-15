@@ -115,4 +115,4 @@ EXAMPLES
   $ vp tk get-video-comments https://www.tiktok.com/@user/video/7326156045968067873 --provider web
 ```
 
-_See code: [src/commands/tk/get-video-comments.ts](https://github.com/lipanpan-hub/vptool/blob/v0.0.6/src/commands/tk/get-video-comments.ts)_
+_See code: [src/commands/tk/get-video-comments.ts](https://github.com/lipanpan-hub/vptool/blob/v1.0.0/src/commands/tk/get-video-comments.ts)_
