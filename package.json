@@ -42,7 +42,7 @@
     "eslint-config-oclif": "^6",
     "eslint-config-prettier": "^10",
     "mocha": "^11",
-    "oclif": "^5.0.1",
+    "oclif": "^6",
     "shx": "^0.3.3",
     "ts-node": "^10",
     "typescript": "^5"
